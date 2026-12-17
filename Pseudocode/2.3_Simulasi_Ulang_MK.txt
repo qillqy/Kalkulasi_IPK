@@ -1,0 +1,121 @@
+PROGRAM Logika_2_3_Simulasi_Ulang_MK
+
+KAMUS (TIPE DATA & VARIABEL)
+
+TYPE MataKuliah = RECORD
+    kode_mk         : STRING
+    nama_mk         : STRING
+    semester_ambil  : INTEGER
+    tingkat_mk      : INTEGER
+    kategori_mk     : STRING
+    jenis_penilaian : STRING
+    sks             : INTEGER
+    nsm             : REAL
+    nmk             : STRING
+    nam             : REAL
+    lulus_mk        : BOOLEAN
+ENDRECORD
+
+KAMUS GLOBAL
+    riwayat_mk       : ARRAY[1..100] OF MataKuliah
+    n_riwayat        : INTEGER
+    kode_mk_target   : STRING
+    nmk_baru         : STRING
+    jenjang          : STRING
+    status_lulus_tkt : ARRAY[1..4] OF BOOLEAN
+    diizinkan        : BOOLEAN
+    ipk_lama         : REAL
+    ipk_prediksi     : REAL
+    peringatan       : STRING
+
+PROSEDUR
+
+PROCEDURE SimulasiUlangMK(INPUT riwayat_mk       : ARRAY[1..100] OF MataKuliah,
+                          INPUT n_riwayat        : INTEGER,
+                          INPUT kode_mk_target   : STRING,
+                          INPUT nmk_baru         : STRING,
+                          INPUT jenjang          : STRING,
+                          INPUT status_lulus_tkt : ARRAY[1..4] OF BOOLEAN,
+                          OUTPUT diizinkan       : BOOLEAN,
+                          OUTPUT ipk_lama        : REAL,
+                          OUTPUT ipk_prediksi    : REAL,
+                          OUTPUT peringatan      : STRING)
+KAMUS
+    mk_terakhir : ARRAY[1..100] OF MataKuliah
+    n_unik, i   : INTEGER
+    ketemu      : BOOLEAN
+    posisi      : INTEGER
+    mk_lama     : MataKuliah
+    nam_baru    : REAL
+    lulus_baru  : BOOLEAN
+    sks_lulus   : INTEGER
+    total_mutu  : REAL
+    mutu_baru   : REAL
+    sks_baru    : INTEGER
+ALGORITMA
+    HitungIPK(riwayat_mk, n_riwayat, ipk_lama, sks_lulus, total_mutu)
+    AmbilNilaiTerakhir(riwayat_mk, n_riwayat, mk_terakhir, n_unik)
+
+    ketemu <- FALSE
+    posisi <- 0
+    i <- 1
+    WHILE (i <= n_unik) AND (NOT ketemu) DO
+        IF mk_terakhir[i].kode_mk = kode_mk_target THEN
+            ketemu <- TRUE
+            posisi <- i
+        ENDIF
+        i <- i + 1
+    ENDWHILE
+
+    IF NOT ketemu THEN
+        diizinkan    <- FALSE
+        ipk_prediksi <- ipk_lama
+        peringatan   <- "MATA KULIAH TIDAK DITEMUKAN"
+        RETURN
+    ENDIF
+
+    mk_lama <- mk_terakhir[posisi]
+
+    IF (mk_lama.lulus_mk = TRUE) AND (status_lulus_tkt[mk_lama.tingkat_mk] = TRUE) THEN
+        diizinkan    <- FALSE
+        ipk_prediksi <- ipk_lama
+        peringatan   <- "DITOLAK: TINGKAT SUDAH LULUS"
+        RETURN
+    ENDIF
+
+    nam_baru   <- KonversiNMKKeNAM(nmk_baru)
+    lulus_baru <- CekLulusMK(nam_baru, jenjang, mk_lama.tingkat_mk, mk_lama.kategori_mk)
+    diizinkan  <- TRUE
+
+    IF mk_lama.lulus_mk = TRUE THEN
+        IF lulus_baru = TRUE THEN
+            mutu_baru <- total_mutu + mk_lama.sks * (nam_baru - mk_lama.nam)
+            sks_baru  <- sks_lulus
+        ELSE
+            mutu_baru <- total_mutu - (mk_lama.sks * mk_lama.nam)
+            sks_baru  <- sks_lulus - mk_lama.sks
+        ENDIF
+    ELSE
+        IF lulus_baru = TRUE THEN
+            mutu_baru <- total_mutu + (mk_lama.sks * nam_baru)
+            sks_baru  <- sks_lulus + mk_lama.sks
+        ELSE
+            mutu_baru <- total_mutu
+            sks_baru  <- sks_lulus
+        ENDIF
+    ENDIF
+
+    IF sks_baru = 0 THEN
+        ipk_prediksi <- 0.0
+    ELSE
+        ipk_prediksi <- mutu_baru / sks_baru
+    ENDIF
+
+    IF nam_baru < mk_lama.nam THEN
+        peringatan <- "PERINGATAN: NILAI ULANG LEBIH RENDAH MENURUNKAN IPK"
+    ELSE IF nam_baru = mk_lama.nam THEN
+        peringatan <- "NILAI SAMA: IPK TIDAK BERUBAH"
+    ELSE
+        peringatan <- "POSITIF: IPK MENINGKAT"
+    ENDIF
+ENDPROCEDURE

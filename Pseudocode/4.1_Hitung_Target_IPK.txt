@@ -1,0 +1,82 @@
+PROGRAM Logika_4_1_Hitung_Target_IPK
+
+KAMUS GLOBAL
+    ipk_lama         : REAL
+    sks_lulus        : INTEGER
+    total_sks_target : INTEGER
+    target_ipk       : REAL
+    smt_selesai      : INTEGER
+    target_smt_lulus : INTEGER
+    ips_terakhir     : REAL
+    jenjang          : STRING
+    ipk_maksimal     : REAL
+    ips_minimal      : REAL
+    status_kelayakan : STRING
+    status_kapasitas : STRING
+
+PROSEDUR
+
+PROCEDURE HitungTargetIPK(INPUT ipk_lama          : REAL,
+                          INPUT sks_lulus         : INTEGER,
+                          INPUT total_sks_target  : INTEGER,
+                          INPUT target_ipk        : REAL,
+                          INPUT smt_selesai       : INTEGER,
+                          INPUT target_smt_lulus  : INTEGER,
+                          INPUT ips_terakhir      : REAL,
+                          INPUT jenjang           : STRING,
+                          OUTPUT ipk_maksimal     : REAL,
+                          OUTPUT ips_minimal      : REAL,
+                          OUTPUT status_kelayakan : STRING,
+                          OUTPUT status_kapasitas : STRING)
+KAMUS
+    sks_sisa      : INTEGER
+    mutu_lama     : REAL
+    mutu_butuh    : REAL
+    sisa_smt      : INTEGER
+    kuota_awal    : INTEGER
+    kapasitas_sks : INTEGER
+ALGORITMA
+    sks_sisa <- total_sks_target - sks_lulus
+    IF sks_sisa <= 0 THEN
+        ipk_maksimal     <- ipk_lama
+        ips_minimal      <- 0.0
+        status_kelayakan <- "SELESAI"
+        status_kapasitas <- "SELESAI"
+        RETURN
+    ENDIF
+
+    mutu_lama    <- ipk_lama * sks_lulus
+    ipk_maksimal <- (mutu_lama + (4.00 * sks_sisa)) / total_sks_target
+    mutu_butuh   <- (target_ipk * total_sks_target) - mutu_lama
+    ips_minimal  <- mutu_butuh / sks_sisa
+
+    IF ips_minimal > 4.00 THEN
+        status_kelayakan <- "TIDAK MUNGKIN"
+    ELSE IF ips_minimal > 3.75 THEN
+        status_kelayakan <- "SANGAT MENANTANG"
+    ELSE IF ips_minimal > 3.50 THEN
+        status_kelayakan <- "MENANTANG"
+    ELSE IF ips_minimal > 3.00 THEN
+        status_kelayakan <- "REALISTIS"
+    ELSE
+        status_kelayakan <- "AMAN"
+    ENDIF
+
+    sisa_smt <- target_smt_lulus - smt_selesai
+    IF sisa_smt <= 0 THEN
+        status_kapasitas <- "TARGET SEMESTER TERLEWATI"
+    ELSE
+        kuota_awal <- HitungKuotaSKS(ips_terakhir, smt_selesai + 1, jenjang)
+        IF ips_minimal > 3.00 THEN
+            kapasitas_sks <- kuota_awal + (sisa_smt - 1) * 24
+        ELSE
+            kapasitas_sks <- kuota_awal + (sisa_smt - 1) * 20
+        ENDIF
+
+        IF sks_sisa <= kapasitas_sks THEN
+            status_kapasitas <- "CUKUP"
+        ELSE
+            status_kapasitas <- "KURANG"
+        ENDIF
+    ENDIF
+ENDPROCEDURE

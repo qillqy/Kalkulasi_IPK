@@ -1,0 +1,49 @@
+PROGRAM Logika_1_5_Hitung_IPS
+
+KAMUS (TIPE DATA & VARIABEL)
+
+TYPE MataKuliah = RECORD
+    kode_mk         : STRING
+    nama_mk         : STRING
+    semester_ambil  : INTEGER
+    tingkat_mk      : INTEGER
+    kategori_mk     : STRING
+    jenis_penilaian : STRING
+    sks             : INTEGER
+    nsm             : REAL
+    nmk             : STRING
+    nam             : REAL
+    lulus_mk        : BOOLEAN
+ENDRECORD
+
+KAMUS GLOBAL
+    riwayat_mk     : ARRAY[1..100] OF MataKuliah
+    n_riwayat      : INTEGER
+    nomor_semester : INTEGER
+    hasil_ips      : REAL
+
+FUNGSI
+
+FUNCTION HitungIPS(riwayat_mk : ARRAY[1..100] OF MataKuliah,
+                   n_riwayat : INTEGER, nomor_semester : INTEGER) -> REAL
+KAMUS
+    i          : INTEGER
+    total_mutu : REAL
+    total_sks  : INTEGER
+ALGORITMA
+    total_mutu <- 0.0
+    total_sks  <- 0
+    FOR i <- 1 TO n_riwayat DO
+        IF (riwayat_mk[i].semester_ambil = nomor_semester) AND
+           (riwayat_mk[i].jenis_penilaian = "INDEKS_PRESTASI") THEN
+            total_mutu <- total_mutu + (riwayat_mk[i].sks * riwayat_mk[i].nam)
+            total_sks  <- total_sks + riwayat_mk[i].sks
+        ENDIF
+    ENDFOR
+
+    IF total_sks = 0 THEN
+        RETURN 0.0
+    ELSE
+        RETURN total_mutu / total_sks
+    ENDIF
+ENDFUNCTION

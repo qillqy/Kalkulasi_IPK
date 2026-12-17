@@ -1,0 +1,53 @@
+PROGRAM Logika_1_7_Hitung_IPK
+
+KAMUS (TIPE DATA & VARIABEL)
+
+TYPE MataKuliah = RECORD
+    kode_mk         : STRING
+    nama_mk         : STRING
+    semester_ambil  : INTEGER
+    tingkat_mk      : INTEGER
+    kategori_mk     : STRING
+    jenis_penilaian : STRING
+    sks             : INTEGER
+    nsm             : REAL
+    nmk             : STRING
+    nam             : REAL
+    lulus_mk        : BOOLEAN
+ENDRECORD
+
+KAMUS GLOBAL
+    riwayat_mk : ARRAY[1..100] OF MataKuliah
+    n_riwayat  : INTEGER
+    ipk        : REAL
+    sks_lulus  : INTEGER
+    total_mutu : REAL
+
+PROSEDUR
+
+PROCEDURE HitungIPK(INPUT riwayat_mk  : ARRAY[1..100] OF MataKuliah,
+                    INPUT n_riwayat   : INTEGER,
+                    OUTPUT ipk        : REAL,
+                    OUTPUT sks_lulus  : INTEGER,
+                    OUTPUT total_mutu : REAL)
+KAMUS
+    mk_terakhir : ARRAY[1..100] OF MataKuliah
+    n_unik, i   : INTEGER
+ALGORITMA
+    AmbilNilaiTerakhir(riwayat_mk, n_riwayat, mk_terakhir, n_unik)
+    total_mutu <- 0.0
+    sks_lulus  <- 0
+    FOR i <- 1 TO n_unik DO
+        IF (mk_terakhir[i].lulus_mk = TRUE) AND
+           (mk_terakhir[i].jenis_penilaian = "INDEKS_PRESTASI") THEN
+            total_mutu <- total_mutu + (mk_terakhir[i].sks * mk_terakhir[i].nam)
+            sks_lulus  <- sks_lulus + mk_terakhir[i].sks
+        ENDIF
+    ENDFOR
+
+    IF sks_lulus = 0 THEN
+        ipk <- 0.0
+    ELSE
+        ipk <- total_mutu / sks_lulus
+    ENDIF
+ENDPROCEDURE

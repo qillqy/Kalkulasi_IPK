@@ -1,0 +1,40 @@
+PROGRAM Kamus_Tipe_Data_dan_Konstanta
+
+KAMUS (TIPE DATA & KONSTANTA)
+
+TYPE SubCLO = RECORD
+    ujian : REAL
+    quiz  : REAL
+    tugas : REAL
+ENDRECORD
+
+TYPE MataKuliah = RECORD
+    kode_mk         : STRING
+    nama_mk         : STRING
+    semester_ambil  : INTEGER
+    tingkat_mk      : INTEGER
+    kategori_mk     : STRING
+    jenis_penilaian : STRING
+    sks             : INTEGER
+    nsm             : REAL
+    nmk             : STRING
+    nam             : REAL
+    lulus_mk        : BOOLEAN
+ENDRECORD
+
+TYPE ProfilMahasiswa = RECORD
+    nama             : STRING
+    nim              : STRING
+    jenjang          : STRING
+    kelas            : STRING
+    semester_selesai : INTEGER
+    total_sks_target : INTEGER
+    skor_eprt        : INTEGER
+    tak_lulus        : BOOLEAN
+ENDRECORD
+
+CONST
+    BOBOT_UJIAN_SUBCLO  : REAL    = 0.125
+    BOBOT_QUIZ_SUBCLO   : REAL    = 0.050
+    BOBOT_TUGAS_SUBCLO  : REAL    = 0.075
+    MAKS_SKS_SMT_ANTARA : INTEGER = 9

@@ -1,0 +1,35 @@
+PROGRAM Logika_1_1_Hitung_NSM_Dari_SubCLO
+
+KAMUS (TIPE DATA, KONSTANTA & VARIABEL)
+
+TYPE SubCLO = RECORD
+    ujian : REAL          { rentang 0..100, bobot default 12.5% }
+    quiz  : REAL          { rentang 0..100, bobot default 5.0%  }
+    tugas : REAL          { rentang 0..100, bobot default 7.5%  }
+ENDRECORD
+
+CONST
+    BOBOT_UJIAN_SUBCLO : REAL = 0.125    { 12.5% per Sub-CLO }
+    BOBOT_QUIZ_SUBCLO  : REAL = 0.050    {  5.0% per Sub-CLO }
+    BOBOT_TUGAS_SUBCLO : REAL = 0.075    {  7.5% per Sub-CLO }
+
+KAMUS GLOBAL
+    daftar_sub_clo : ARRAY[1..4] OF SubCLO
+    hasil_nsm      : REAL
+
+FUNGSI
+
+FUNCTION HitungNSMDariSubCLO(daftar_sub_clo : ARRAY[1..4] OF SubCLO) -> REAL
+KAMUS
+    i   : INTEGER
+    nsm : REAL
+ALGORITMA
+    nsm <- 0.0
+    FOR i <- 1 TO 4 DO
+        nsm <- nsm + (daftar_sub_clo[i].ujian * BOBOT_UJIAN_SUBCLO)
+                   + (daftar_sub_clo[i].quiz  * BOBOT_QUIZ_SUBCLO)
+                   + (daftar_sub_clo[i].tugas * BOBOT_TUGAS_SUBCLO)
+    ENDFOR
+    RETURN nsm
+ENDFUNCTION
+

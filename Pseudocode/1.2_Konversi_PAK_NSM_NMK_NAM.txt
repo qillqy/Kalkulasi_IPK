@@ -1,0 +1,48 @@
+PROGRAM Logika_1_2_Konversi_PAK_NSM_NMK_NAM
+
+KAMUS GLOBAL
+    nsm       : REAL
+    hasil_nmk : STRING
+    hasil_nam : REAL
+
+FUNGSI
+
+FUNCTION KonversiNSMKeNMK(nsm : REAL) -> STRING
+ALGORITMA
+    IF nsm > 85.0 THEN
+        RETURN "A"
+    ELSE IF nsm > 75.0 THEN
+        RETURN "AB"
+    ELSE IF nsm > 65.0 THEN
+        RETURN "B"
+    ELSE IF nsm > 60.0 THEN
+        RETURN "BC"
+    ELSE IF nsm > 50.0 THEN
+        RETURN "C"
+    ELSE IF nsm > 40.0 THEN
+        RETURN "D"
+    ELSE
+        RETURN "E"
+    ENDIF
+ENDFUNCTION
+
+FUNCTION KonversiNMKKeNAM(nmk : STRING) -> REAL
+ALGORITMA
+    IF nmk = "A" THEN
+        RETURN 4.0
+    ELSE IF nmk = "AB" THEN
+        RETURN 3.5
+    ELSE IF nmk = "B" THEN
+        RETURN 3.0
+    ELSE IF nmk = "BC" THEN
+        RETURN 2.5
+    ELSE IF nmk = "C" THEN
+        RETURN 2.0
+    ELSE IF nmk = "D" THEN
+        RETURN 1.0
+    ELSE IF nmk = "E" THEN
+        RETURN 0.0
+    ELSE
+        RETURN -1.0
+    ENDIF
+ENDFUNCTION

@@ -1,0 +1,58 @@
+PROGRAM Logika_1_4_Ambil_Nilai_Terakhir
+
+KAMUS (TIPE DATA & VARIABEL)
+
+TYPE MataKuliah = RECORD
+    kode_mk         : STRING
+    nama_mk         : STRING
+    semester_ambil  : INTEGER
+    tingkat_mk      : INTEGER
+    kategori_mk     : STRING
+    jenis_penilaian : STRING
+    sks             : INTEGER
+    nsm             : REAL
+    nmk             : STRING
+    nam             : REAL
+    lulus_mk        : BOOLEAN
+ENDRECORD
+
+KAMUS GLOBAL
+    riwayat_mk  : ARRAY[1..100] OF MataKuliah
+    n_riwayat   : INTEGER
+    mk_terakhir : ARRAY[1..100] OF MataKuliah
+    n_unik      : INTEGER
+
+PROSEDUR
+
+PROCEDURE AmbilNilaiTerakhir(INPUT riwayat_mk : ARRAY[1..100] OF MataKuliah,
+                             INPUT n_riwayat  : INTEGER,
+                             OUTPUT mk_terakhir : ARRAY[1..100] OF MataKuliah,
+                             OUTPUT n_unik      : INTEGER)
+KAMUS
+    i, j   : INTEGER
+    ketemu : BOOLEAN
+    posisi : INTEGER
+ALGORITMA
+    n_unik <- 0
+    FOR i <- 1 TO n_riwayat DO
+        ketemu <- FALSE
+        posisi <- 0
+        j <- 1
+        WHILE (j <= n_unik) AND (NOT ketemu) DO
+            IF mk_terakhir[j].kode_mk = riwayat_mk[i].kode_mk THEN
+                ketemu <- TRUE
+                posisi <- j
+            ENDIF
+            j <- j + 1
+        ENDWHILE
+
+        IF NOT ketemu THEN
+            n_unik <- n_unik + 1
+            mk_terakhir[n_unik] <- riwayat_mk[i]
+        ELSE
+            IF riwayat_mk[i].semester_ambil >= mk_terakhir[posisi].semester_ambil THEN
+                mk_terakhir[posisi] <- riwayat_mk[i]
+            ENDIF
+        ENDIF
+    ENDFOR
+ENDPROCEDURE

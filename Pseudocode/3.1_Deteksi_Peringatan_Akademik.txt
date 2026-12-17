@@ -1,0 +1,66 @@
+PROGRAM Logika_3_1_Deteksi_Peringatan_Akademik
+
+KAMUS GLOBAL
+    semester_aktif  : INTEGER
+    ipk             : REAL
+    sks_lulus       : INTEGER
+    lulus_tingkat_1 : BOOLEAN
+    jenjang         : STRING
+    status_sp       : STRING
+
+FUNGSI
+
+FUNCTION DeteksiPeringatanAkademik(semester_aktif  : INTEGER,
+                                   ipk             : REAL,
+                                   sks_lulus       : INTEGER,
+                                   lulus_tingkat_1 : BOOLEAN,
+                                   jenjang         : STRING) -> STRING
+ALGORITMA
+    IF (jenjang = "S1") OR (jenjang = "D4") THEN
+        IF semester_aktif > 12 THEN
+            RETURN "SPA"
+        ELSE IF semester_aktif = 12 THEN
+            RETURN "SP-3 TAMBAHAN"
+        ELSE IF semester_aktif = 11 THEN
+            RETURN "SP-2 TAMBAHAN"
+        ELSE IF semester_aktif = 10 THEN
+            RETURN "SP-1 TAMBAHAN"
+        ELSE IF (semester_aktif >= 8) AND ((NOT lulus_tingkat_1) OR (sks_lulus < 80) OR (ipk < 2.00)) THEN
+            RETURN "SPA"
+        ELSE IF (semester_aktif = 5) AND ((NOT lulus_tingkat_1) OR (ipk < 2.00)) THEN
+            RETURN "SP-3"
+        ELSE IF (semester_aktif = 4) AND ((NOT lulus_tingkat_1) OR (ipk < 2.00)) THEN
+            RETURN "SP-2"
+        ELSE IF (semester_aktif = 3) AND ((NOT lulus_tingkat_1) OR (ipk < 2.00)) THEN
+            RETURN "SP-1"
+        ELSE IF ipk < 2.00 THEN
+            RETURN "WASPADA"
+        ELSE
+            RETURN "AMAN"
+        ENDIF
+    ELSE IF jenjang = "D3" THEN
+        IF semester_aktif > 8 THEN
+            RETURN "SPA"
+        ELSE IF semester_aktif = 8 THEN
+            RETURN "SP-1 TAMBAHAN"
+        ELSE IF (semester_aktif >= 6) AND ((NOT lulus_tingkat_1) OR (ipk < 2.00)) THEN
+            RETURN "SPA"
+        ELSE IF (semester_aktif = 5) AND ((NOT lulus_tingkat_1) OR (ipk < 2.00)) THEN
+            RETURN "SP-3"
+        ELSE IF (semester_aktif = 4) AND ((NOT lulus_tingkat_1) OR (ipk < 2.00)) THEN
+            RETURN "SP-2"
+        ELSE IF (semester_aktif = 3) AND ((NOT lulus_tingkat_1) OR (ipk < 2.00)) THEN
+            RETURN "SP-1"
+        ELSE IF ipk < 2.00 THEN
+            RETURN "WASPADA"
+        ELSE
+            RETURN "AMAN"
+        ENDIF
+    ELSE
+        IF ipk < 3.00 THEN
+            RETURN "WASPADA"
+        ELSE
+            RETURN "AMAN"
+        ENDIF
+    ENDIF
+ENDFUNCTION

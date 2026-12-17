@@ -1,0 +1,60 @@
+PROGRAM Logika_2_1_Prediksi_Sisa_SubCLO
+
+KAMUS GLOBAL
+    skor_terkumpul : REAL
+    bobot_sudah    : REAL
+    target_nmk     : STRING
+    target_rata    : REAL
+    status         : STRING
+
+PROSEDUR
+
+PROCEDURE PrediksiSisaSubCLO(INPUT skor_terkumpul : REAL,
+                             INPUT bobot_sudah    : REAL,
+                             INPUT target_nmk     : STRING,
+                             OUTPUT target_rata   : REAL,
+                             OUTPUT status        : STRING)
+KAMUS
+    batas_nsm  : REAL
+    sisa_bobot : REAL
+ALGORITMA
+    IF target_nmk = "A" THEN
+        batas_nsm <- 85.01
+    ELSE IF target_nmk = "AB" THEN
+        batas_nsm <- 75.01
+    ELSE IF target_nmk = "B" THEN
+        batas_nsm <- 65.01
+    ELSE IF target_nmk = "BC" THEN
+        batas_nsm <- 60.01
+    ELSE IF target_nmk = "C" THEN
+        batas_nsm <- 50.01
+    ELSE IF target_nmk = "D" THEN
+        batas_nsm <- 40.01
+    ELSE
+        batas_nsm <- 0.0
+    ENDIF
+
+    sisa_bobot <- 1.0 - bobot_sudah
+    IF sisa_bobot <= 0.0 THEN
+        target_rata <- 0.0
+        IF skor_terkumpul >= batas_nsm THEN
+            status <- "TARGET TERCAPAI"
+        ELSE
+            status <- "TIDAK TERCAPAI"
+        ENDIF
+    ELSE
+        target_rata <- (batas_nsm - skor_terkumpul) / sisa_bobot
+        IF target_rata <= 0.0 THEN
+            target_rata <- 0.0
+            status <- "SUDAH PASTI TERCAPAI"
+        ELSE IF target_rata > 100.0 THEN
+            status <- "TIDAK MUNGKIN TERCAPAI"
+        ELSE IF target_rata > 85.0 THEN
+            status <- "SANGAT MENANTANG"
+        ELSE IF target_rata > 70.0 THEN
+            status <- "REALISTIS"
+        ELSE
+            status <- "AMAN"
+        ENDIF
+    ENDIF
+ENDPROCEDURE

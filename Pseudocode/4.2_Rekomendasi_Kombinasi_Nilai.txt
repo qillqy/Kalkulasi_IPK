@@ -1,0 +1,43 @@
+PROGRAM Logika_4_2_Rekomendasi_Kombinasi_Nilai
+
+KAMUS GLOBAL
+    ips_minimal : REAL
+    jumlah_mk   : INTEGER
+    rekomendasi : STRING
+
+FUNGSI
+
+FUNCTION RekomendasiKombinasiNilai(ips_minimal : REAL, jumlah_mk : INTEGER) -> STRING
+KAMUS
+    jumlah_A, jumlah_AB, jumlah_B : INTEGER
+    ips_uji                       : REAL
+    ketemu                        : BOOLEAN
+    hasil                         : STRING
+ALGORITMA
+    IF ips_minimal > 4.00 THEN
+        RETURN "TIDAK ADA KOMBINASI"
+    ENDIF
+
+    ketemu   <- FALSE
+    hasil    <- ""
+    jumlah_A <- 0
+    WHILE (jumlah_A <= jumlah_mk) AND (NOT ketemu) DO
+        jumlah_AB <- 0
+        WHILE (jumlah_AB <= (jumlah_mk - jumlah_A)) AND (NOT ketemu) DO
+            jumlah_B <- jumlah_mk - jumlah_A - jumlah_AB
+            ips_uji  <- (jumlah_A * 4.0 + jumlah_AB * 3.5 + jumlah_B * 3.0) / jumlah_mk
+            IF ips_uji >= ips_minimal THEN
+                hasil  <- CONCAT(jumlah_A, " A, ", jumlah_AB, " AB, ", jumlah_B, " B")
+                ketemu <- TRUE
+            ENDIF
+            jumlah_AB <- jumlah_AB + 1
+        ENDWHILE
+        jumlah_A <- jumlah_A + 1
+    ENDWHILE
+
+    IF ketemu = TRUE THEN
+        RETURN hasil
+    ELSE
+        RETURN CONCAT(jumlah_mk, " A")
+    ENDIF
+ENDFUNCTION

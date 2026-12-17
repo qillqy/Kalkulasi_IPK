@@ -1,0 +1,89 @@
+PROGRAM Logika_2_2_Simulasi_Semester_Baru
+
+KAMUS (TIPE DATA, KONSTANTA & VARIABEL)
+
+TYPE MataKuliah = RECORD
+    kode_mk         : STRING
+    nama_mk         : STRING
+    semester_ambil  : INTEGER
+    tingkat_mk      : INTEGER
+    kategori_mk     : STRING
+    jenis_penilaian : STRING
+    sks             : INTEGER
+    nsm             : REAL
+    nmk             : STRING
+    nam             : REAL
+    lulus_mk        : BOOLEAN
+ENDRECORD
+
+CONST
+    MAKS_SKS_SMT_ANTARA : INTEGER = 9
+
+KAMUS GLOBAL
+    ipk_lama       : REAL
+    sks_lulus_lama : INTEGER
+    rencana_mk     : ARRAY[1..20] OF MataKuliah
+    n_rencana      : INTEGER
+    kuota_sks      : INTEGER
+    is_smt_antara  : BOOLEAN
+    valid          : BOOLEAN
+    ipk_prediksi   : REAL
+    selisih_ipk    : REAL
+    pesan          : STRING
+
+PROSEDUR
+
+PROCEDURE SimulasiSemesterBaru(INPUT ipk_lama       : REAL,
+                               INPUT sks_lulus_lama : INTEGER,
+                               INPUT rencana_mk     : ARRAY[1..20] OF MataKuliah,
+                               INPUT n_rencana      : INTEGER,
+                               INPUT kuota_sks      : INTEGER,
+                               INPUT is_smt_antara  : BOOLEAN,
+                               OUTPUT valid         : BOOLEAN,
+                               OUTPUT ipk_prediksi  : REAL,
+                               OUTPUT selisih_ipk   : REAL,
+                               OUTPUT pesan         : STRING)
+KAMUS
+    i               : INTEGER
+    batas_sks       : INTEGER
+    total_sks_ambil : INTEGER
+    sks_lulus_baru  : INTEGER
+    mutu_lama       : REAL
+    mutu_baru       : REAL
+ALGORITMA
+    IF is_smt_antara = TRUE THEN
+        batas_sks <- MAKS_SKS_SMT_ANTARA
+    ELSE
+        batas_sks <- kuota_sks
+    ENDIF
+
+    total_sks_ambil <- 0
+    sks_lulus_baru  <- 0
+    mutu_baru       <- 0.0
+
+    FOR i <- 1 TO n_rencana DO
+        total_sks_ambil <- total_sks_ambil + rencana_mk[i].sks
+        IF (rencana_mk[i].lulus_mk = TRUE) AND
+           (rencana_mk[i].jenis_penilaian = "INDEKS_PRESTASI") THEN
+            sks_lulus_baru <- sks_lulus_baru + rencana_mk[i].sks
+            mutu_baru      <- mutu_baru + (rencana_mk[i].sks * rencana_mk[i].nam)
+        ENDIF
+    ENDFOR
+
+    IF total_sks_ambil > batas_sks THEN
+        valid        <- FALSE
+        ipk_prediksi <- ipk_lama
+        selisih_ipk  <- 0.0
+        pesan        <- "MELEBIHI KUOTA SKS"
+    ELSE
+        valid     <- TRUE
+        mutu_lama <- ipk_lama * sks_lulus_lama
+        IF (sks_lulus_lama + sks_lulus_baru) = 0 THEN
+            ipk_prediksi <- 0.0
+        ELSE
+            ipk_prediksi <- (mutu_lama + mutu_baru) / (sks_lulus_lama + sks_lulus_baru)
+        ENDIF
+        selisih_ipk <- ipk_prediksi - ipk_lama
+        pesan       <- "SIMULASI VALID"
+    ENDIF
+ENDPROCEDURE

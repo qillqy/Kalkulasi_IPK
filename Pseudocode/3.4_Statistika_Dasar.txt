@@ -1,0 +1,122 @@
+PROGRAM Logika_3_4_Statistika_Dasar
+
+KAMUS GLOBAL
+    data_nam    : ARRAY[1..100] OF REAL
+    n_data      : INTEGER
+    data_ips    : ARRAY[1..14] OF REAL
+    n_smt       : INTEGER
+    mean_nam    : REAL
+    median_nam  : REAL
+    nam_min     : REAL
+    nam_max     : REAL
+    range_nam   : REAL
+    variansi    : REAL
+    std_dev     : REAL
+    prediksi_ips: REAL
+
+PROSEDUR
+
+PROCEDURE HitungStatistikaDasar(INPUT data_nam      : ARRAY[1..100] OF REAL,
+                                INPUT n_data        : INTEGER,
+                                INPUT data_ips      : ARRAY[1..14] OF REAL,
+                                INPUT n_smt         : INTEGER,
+                                OUTPUT mean_nam     : REAL,
+                                OUTPUT median_nam   : REAL,
+                                OUTPUT nam_min      : REAL,
+                                OUTPUT nam_max      : REAL,
+                                OUTPUT range_nam    : REAL,
+                                OUTPUT variansi     : REAL,
+                                OUTPUT std_dev      : REAL,
+                                OUTPUT prediksi_ips : REAL)
+KAMUS
+    urut      : ARRAY[1..100] OF REAL
+    i, batas  : INTEGER
+    tengah    : INTEGER
+    ada_tukar : BOOLEAN
+    tmp       : REAL
+    jumlah    : REAL
+    selisih   : REAL
+    mean_x    : REAL
+    mean_y    : REAL
+    pembilang : REAL
+    penyebut  : REAL
+    slope_b   : REAL
+    intersep  : REAL
+ALGORITMA
+    jumlah  <- 0.0
+    nam_min <- data_nam[1]
+    nam_max <- data_nam[1]
+    FOR i <- 1 TO n_data DO
+        jumlah  <- jumlah + data_nam[i]
+        urut[i] <- data_nam[i]
+        IF data_nam[i] < nam_min THEN
+            nam_min <- data_nam[i]
+        ENDIF
+        IF data_nam[i] > nam_max THEN
+            nam_max <- data_nam[i]
+        ENDIF
+    ENDFOR
+
+    mean_nam  <- jumlah / n_data
+    range_nam <- nam_max - nam_min
+
+    ada_tukar <- TRUE
+    batas <- n_data - 1
+    WHILE (ada_tukar = TRUE) AND (batas >= 1) DO
+        ada_tukar <- FALSE
+        FOR i <- 1 TO batas DO
+            IF urut[i] > urut[i + 1] THEN
+                tmp         <- urut[i]
+                urut[i]     <- urut[i + 1]
+                urut[i + 1] <- tmp
+                ada_tukar   <- TRUE
+            ENDIF
+        ENDFOR
+        batas <- batas - 1
+    ENDWHILE
+
+    tengah <- n_data DIV 2
+    IF (n_data MOD 2) = 1 THEN
+        median_nam <- urut[tengah + 1]
+    ELSE
+        median_nam <- (urut[tengah] + urut[tengah + 1]) / 2.0
+    ENDIF
+
+    jumlah <- 0.0
+    FOR i <- 1 TO n_data DO
+        selisih <- data_nam[i] - mean_nam
+        jumlah  <- jumlah + (selisih * selisih)
+    ENDFOR
+    variansi <- jumlah / n_data
+    std_dev  <- variansi ^ 0.5
+
+    mean_x <- 0.0
+    mean_y <- 0.0
+    FOR i <- 1 TO n_smt DO
+        mean_x <- mean_x + i
+        mean_y <- mean_y + data_ips[i]
+    ENDFOR
+    mean_x <- mean_x / n_smt
+    mean_y <- mean_y / n_smt
+
+    pembilang <- 0.0
+    penyebut  <- 0.0
+    FOR i <- 1 TO n_smt DO
+        pembilang <- pembilang + ((i - mean_x) * (data_ips[i] - mean_y))
+        penyebut  <- penyebut + ((i - mean_x) * (i - mean_x))
+    ENDFOR
+
+    IF penyebut > 0.0 THEN
+        slope_b <- pembilang / penyebut
+    ELSE
+        slope_b <- 0.0
+    ENDIF
+    intersep     <- mean_y - (slope_b * mean_x)
+    prediksi_ips <- intersep + (slope_b * (n_smt + 1))
+
+    IF prediksi_ips > 4.00 THEN
+        prediksi_ips <- 4.00
+    ELSE IF prediksi_ips < 0.00 THEN
+        prediksi_ips <- 0.00
+    ENDIF
+ENDPROCEDURE

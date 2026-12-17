@@ -1,0 +1,48 @@
+PROGRAM Logika_5_0_Algoritma_Utama
+
+KAMUS GLOBAL
+    profil           : ProfilMahasiswa
+    riwayat_mk       : ARRAY[1..100] OF MataKuliah
+    n_riwayat        : INTEGER
+    status_lulus_tkt : ARRAY[1..4] OF BOOLEAN
+    daftar_ips       : ARRAY[1..14] OF REAL
+    ipk              : REAL
+    sks_lulus        : INTEGER
+    total_mutu       : REAL
+    kuota_sks        : INTEGER
+
+ALGORITMA
+    FOR i <- 1 TO n_riwayat DO
+        IF riwayat_mk[i].nsm >= 0.0 THEN
+            riwayat_mk[i].nmk <- KonversiNSMKeNMK(riwayat_mk[i].nsm)
+        ENDIF
+        riwayat_mk[i].nam      <- KonversiNMKKeNAM(riwayat_mk[i].nmk)
+        riwayat_mk[i].lulus_mk <- CekLulusMK(riwayat_mk[i].nam, profil.jenjang,
+                                             riwayat_mk[i].tingkat_mk, riwayat_mk[i].kategori_mk)
+    ENDFOR
+
+    FOR smt <- 1 TO profil.semester_selesai DO
+        daftar_ips[smt] <- HitungIPS(riwayat_mk, n_riwayat, smt)
+    ENDFOR
+
+    HitungIPK(riwayat_mk, n_riwayat, ipk, sks_lulus, total_mutu)
+    kuota_sks <- HitungKuotaSKS(daftar_ips[profil.semester_selesai],
+                                profil.semester_selesai + 1, profil.jenjang)
+    HitungStatistikaDasar(data_nam, n_unik, daftar_ips, profil.semester_selesai,
+                          mean_nam, median_nam, nam_min, nam_max, range_nam,
+                          variansi, std_dev, prediksi_ips)
+    PrediksiSisaSubCLO(skor_terkumpul, bobot_sudah, target_nmk, target_rata, status)
+    SimulasiSemesterBaru(ipk, sks_lulus, rencana_mk, n_rencana, kuota_sks,
+                         is_smt_antara, valid, ipk_prediksi, selisih_ipk, pesan)
+    SimulasiUlangMK(riwayat_mk, n_riwayat, kode_mk_target, nmk_baru, profil.jenjang,
+                    status_lulus_tkt, diizinkan, ipk_lama, ipk_prediksi, peringatan)
+    status_sp <- DeteksiPeringatanAkademik(profil.semester_selesai + 1, ipk,
+                                           sks_lulus, status_lulus_tkt[1], profil.jenjang)
+    predikat  <- EvaluasiPredikatKelulusan(ipk, target_smt_lulus, profil.jenjang, syarat_ok)
+    CariPrioritasPerbaikanMK(riwayat_mk, n_riwayat, status_lulus_tkt,
+                             wajib_ulang, n_wajib, saran_ulang, n_saran)
+    HitungTargetIPK(ipk, sks_lulus, profil.total_sks_target, target_ipk,
+                    profil.semester_selesai, target_smt_lulus,
+                    daftar_ips[profil.semester_selesai], profil.jenjang,
+                    ipk_maksimal, ips_minimal, status_kelayakan, status_kapasitas)
+    rekomendasi <- RekomendasiKombinasiNilai(ips_minimal, 6)

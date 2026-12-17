@@ -1,0 +1,82 @@
+PROGRAM Logika_3_3_Cari_Prioritas_Perbaikan_MK
+
+KAMUS (TIPE DATA & VARIABEL)
+
+TYPE MataKuliah = RECORD
+    kode_mk         : STRING
+    nama_mk         : STRING
+    semester_ambil  : INTEGER
+    tingkat_mk      : INTEGER
+    kategori_mk     : STRING
+    jenis_penilaian : STRING
+    sks             : INTEGER
+    nsm             : REAL
+    nmk             : STRING
+    nam             : REAL
+    lulus_mk        : BOOLEAN
+ENDRECORD
+
+KAMUS GLOBAL
+    riwayat_mk       : ARRAY[1..100] OF MataKuliah
+    n_riwayat        : INTEGER
+    status_lulus_tkt : ARRAY[1..4] OF BOOLEAN
+    wajib_ulang      : ARRAY[1..100] OF MataKuliah
+    n_wajib          : INTEGER
+    saran_ulang      : ARRAY[1..100] OF MataKuliah
+    n_saran          : INTEGER
+
+PROSEDUR
+
+PROCEDURE CariPrioritasPerbaikanMK(INPUT riwayat_mk       : ARRAY[1..100] OF MataKuliah,
+                                   INPUT n_riwayat        : INTEGER,
+                                   INPUT status_lulus_tkt : ARRAY[1..4] OF BOOLEAN,
+                                   OUTPUT wajib_ulang     : ARRAY[1..100] OF MataKuliah,
+                                   OUTPUT n_wajib         : INTEGER,
+                                   OUTPUT saran_ulang     : ARRAY[1..100] OF MataKuliah,
+                                   OUTPUT n_saran         : INTEGER)
+KAMUS
+    mk_terakhir : ARRAY[1..100] OF MataKuliah
+    dampak      : ARRAY[1..100] OF REAL
+    n_unik, i   : INTEGER
+    batas       : INTEGER
+    ada_tukar   : BOOLEAN
+    tmp_dampak  : REAL
+    tmp_mk      : MataKuliah
+ALGORITMA
+    AmbilNilaiTerakhir(riwayat_mk, n_riwayat, mk_terakhir, n_unik)
+    n_wajib <- 0
+    n_saran <- 0
+
+    FOR i <- 1 TO n_unik DO
+        IF mk_terakhir[i].jenis_penilaian = "INDEKS_PRESTASI" THEN
+            IF mk_terakhir[i].lulus_mk = FALSE THEN
+                n_wajib <- n_wajib + 1
+                wajib_ulang[n_wajib] <- mk_terakhir[i]
+            ELSE IF (mk_terakhir[i].nam < 3.0) AND
+                    (status_lulus_tkt[mk_terakhir[i].tingkat_mk] = FALSE) THEN
+                n_saran <- n_saran + 1
+                saran_ulang[n_saran] <- mk_terakhir[i]
+                dampak[n_saran]      <- mk_terakhir[i].sks * (4.0 - mk_terakhir[i].nam)
+            ENDIF
+        ENDIF
+    ENDFOR
+
+    ada_tukar <- TRUE
+    batas <- n_saran - 1
+    WHILE (ada_tukar = TRUE) AND (batas >= 1) DO
+        ada_tukar <- FALSE
+        FOR i <- 1 TO batas DO
+            IF dampak[i] < dampak[i + 1] THEN
+                tmp_dampak    <- dampak[i]
+                dampak[i]     <- dampak[i + 1]
+                dampak[i + 1] <- tmp_dampak
+
+                tmp_mk             <- saran_ulang[i]
+                saran_ulang[i]     <- saran_ulang[i + 1]
+                saran_ulang[i + 1] <- tmp_mk
+                ada_tukar <- TRUE
+            ENDIF
+        ENDFOR
+        batas <- batas - 1
+    ENDWHILE
+ENDPROCEDURE
