@@ -1,0 +1,124 @@
+PROGRAM Menu_1_Prediksi_Nilai_SubCLO
+
+CONST
+    BOBOT_UJIAN_SUBCLO : REAL = 0.125
+    BOBOT_QUIZ_SUBCLO  : REAL = 0.050
+    BOBOT_TUGAS_SUBCLO : REAL = 0.075
+
+KAMUS
+    nama_mk, jenjang, kategori : STRING
+    smt_mk, tkt_mk, n_sudah, i : INTEGER
+    u, q, t                    : REAL
+    skor_sudah, bobot_sudah    : REAL
+    sisa_bobot, rata_sementara : REAL
+    min_huruf_lulus            : STRING
+    min_nsm_lulus              : REAL
+    persen_lulus_mk            : REAL
+    huruf, ket                 : STRING
+    angka, minimal_nsm         : REAL
+    rata_butuh                 : REAL
+    lulus_akhir                : BOOLEAN
+    target_huruf               : ARRAY[1..6] OF STRING
+    batas_nilai                : ARRAY[1..6] OF REAL
+
+ALGORITMA
+    INPUT nama_mk, jenjang, kategori, smt_mk
+
+    tkt_mk <- (smt_mk + 1) DIV 2
+    IF tkt_mk > 4 THEN
+        tkt_mk <- 4
+    ENDIF
+
+    IF jenjang = "S1" THEN
+        IF (tkt_mk = 4) OR (kategori = "MKWK") OR (kategori = "IBPK") THEN
+            min_huruf_lulus <- "C"
+            min_nsm_lulus   <- 50.01
+        ELSE
+            min_huruf_lulus <- "D"
+            min_nsm_lulus   <- 40.01
+        ENDIF
+    ELSE IF (jenjang = "D3") OR (jenjang = "D4") OR (jenjang = "S2") THEN
+        min_huruf_lulus <- "C"
+        min_nsm_lulus   <- 50.01
+    ELSE
+        min_huruf_lulus <- "B"
+        min_nsm_lulus   <- 65.01
+    ENDIF
+
+    INPUT n_sudah
+    WHILE (n_sudah < 1) OR (n_sudah > 4) DO
+        INPUT n_sudah
+    ENDWHILE
+
+    skor_sudah  <- 0.0
+    bobot_sudah <- 0.0
+    FOR i <- 1 TO n_sudah DO
+        INPUT u, q, t
+        WHILE (u < 0.0) OR (u > 100.0) DO
+            INPUT u
+        ENDWHILE
+        WHILE (q < 0.0) OR (q > 100.0) DO
+            INPUT q
+        ENDWHILE
+        WHILE (t < 0.0) OR (t > 100.0) DO
+            INPUT t
+        ENDWHILE
+        skor_sudah  <- skor_sudah + (u * BOBOT_UJIAN_SUBCLO)
+                                  + (q * BOBOT_QUIZ_SUBCLO)
+                                  + (t * BOBOT_TUGAS_SUBCLO)
+        bobot_sudah <- bobot_sudah + BOBOT_UJIAN_SUBCLO + BOBOT_QUIZ_SUBCLO + BOBOT_TUGAS_SUBCLO
+    ENDFOR
+
+    sisa_bobot      <- 1.0 - bobot_sudah
+    rata_sementara  <- skor_sudah / bobot_sudah
+    persen_lulus_mk <- (skor_sudah / min_nsm_lulus) * 100.0
+    IF persen_lulus_mk > 100.0 THEN
+        persen_lulus_mk <- 100.0
+    ENDIF
+
+    IF n_sudah = 4 THEN
+        IF skor_sudah > 85.0 THEN
+            huruf <- "A"
+            angka <- 4.0
+        ELSE IF skor_sudah > 75.0 THEN
+            huruf <- "AB"
+            angka <- 3.5
+        ELSE IF skor_sudah > 65.0 THEN
+            huruf <- "B"
+            angka <- 3.0
+        ELSE IF skor_sudah > 60.0 THEN
+            huruf <- "BC"
+            angka <- 2.5
+        ELSE IF skor_sudah > 50.0 THEN
+            huruf <- "C"
+            angka <- 2.0
+        ELSE IF skor_sudah > 40.0 THEN
+            huruf <- "D"
+            angka <- 1.0
+        ELSE
+            huruf <- "E"
+            angka <- 0.0
+        ENDIF
+        lulus_akhir <- (skor_sudah >= min_nsm_lulus)
+        OUTPUT skor_sudah, huruf, angka, lulus_akhir
+    ELSE
+        target_huruf <- ["A", "AB", "B", "BC", "C", "D"]
+        batas_nilai  <- [85.0, 75.0, 65.0, 60.0, 50.0, 40.0]
+        FOR i <- 1 TO 6 DO
+            minimal_nsm <- batas_nilai[i] + 0.01
+            rata_butuh  <- (minimal_nsm - skor_sudah) / sisa_bobot
+            IF rata_butuh <= 0.0 THEN
+                rata_butuh <- 0.0
+                ket <- "SUDAH PASTI TERCAPAI"
+            ELSE IF rata_butuh > 100.0 THEN
+                ket <- "TIDAK MUNGKIN TERCAPAI"
+            ELSE IF rata_butuh > 85.0 THEN
+                ket <- "HARUS MAKSIMAL BANGET"
+            ELSE IF rata_butuh > 70.0 THEN
+                ket <- "REALISTIS"
+            ELSE
+                ket <- "AMAN"
+            ENDIF
+            OUTPUT target_huruf[i], rata_butuh, ket
+        ENDFOR
+    ENDIF

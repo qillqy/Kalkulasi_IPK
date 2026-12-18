@@ -1,0 +1,156 @@
+PROGRAM Menu_3_Prediksi_IPK_Sisa_Semester
+
+KAMUS
+    jenjang, predikat, status_target : STRING
+    saran_nilai                      : STRING
+    smt_selesai, target_sks          : INTEGER
+    sks_lulus, target_smt            : INTEGER
+    sisa_sks, sisa_smt, smt_depan    : INTEGER
+    kuota_sks, kuota_nanti           : INTEGER
+    total_kapasitas, batas_normal    : INTEGER
+    mk_per_smt, n_a, n_ab, n_b       : INTEGER
+    n_bc, n_c                        : INTEGER
+    ipk_sekarang, ips_terakhir       : REAL
+    target_ipk, mutu_sekarang        : REAL
+    ipk_maks, mutu_butuh, ips_butuh  : REAL
+    persen_sks, ips_coba             : REAL
+    syarat_ok, ketemu                : BOOLEAN
+
+ALGORITMA
+    INPUT jenjang, smt_selesai, target_sks
+    IF smt_selesai = 0 THEN
+        ipk_sekarang <- 0.0
+        sks_lulus    <- 0
+        ips_terakhir <- 0.0
+    ELSE
+        INPUT ipk_sekarang, sks_lulus, ips_terakhir
+    ENDIF
+    INPUT target_ipk, target_smt, syarat_ok
+
+    smt_depan <- smt_selesai + 1
+    IF (jenjang = "D3") OR (jenjang = "S1") OR (jenjang = "D4") THEN
+        IF smt_depan <= 2 THEN
+            kuota_sks <- 20
+        ELSE IF ips_terakhir > 3.00 THEN
+            kuota_sks <- 24
+        ELSE
+            kuota_sks <- 20
+        ENDIF
+    ELSE
+        IF ips_terakhir > 3.50 THEN
+            kuota_sks <- 24
+        ELSE
+            kuota_sks <- 20
+        ENDIF
+    ENDIF
+
+    IF (jenjang = "S1") OR (jenjang = "D4") OR (jenjang = "D3") THEN
+        IF jenjang = "D3" THEN
+            batas_normal <- 6
+        ELSE
+            batas_normal <- 8
+        ENDIF
+        IF target_ipk < 2.00 THEN
+            predikat <- "BELUM MEMENUHI SYARAT LULUS"
+        ELSE IF (target_ipk >= 3.91) AND (target_smt <= batas_normal) THEN
+            IF syarat_ok = TRUE THEN
+                predikat <- "Summa Cumlaude"
+            ELSE
+                predikat <- "Cumlaude (turun 1 tingkat)"
+            ENDIF
+        ELSE IF (target_ipk >= 3.51) AND (target_smt <= batas_normal) THEN
+            IF syarat_ok = TRUE THEN
+                predikat <- "Cumlaude"
+            ELSE
+                predikat <- "Sangat Memuaskan (turun 1 tingkat)"
+            ENDIF
+        ELSE IF target_ipk >= 3.01 THEN
+            predikat <- "Sangat Memuaskan"
+        ELSE IF target_ipk >= 2.76 THEN
+            predikat <- "Memuaskan"
+        ELSE
+            predikat <- "Lulus"
+        ENDIF
+    ELSE
+        IF target_ipk < 3.00 THEN
+            predikat <- "BELUM MEMENUHI SYARAT LULUS"
+        ELSE IF (target_ipk >= 3.96) AND (((jenjang = "S2") AND (target_smt <= 4)) OR
+                                          ((jenjang = "S3") AND (target_smt <= 6))) THEN
+            IF syarat_ok = TRUE THEN
+                predikat <- "Summa Cumlaude"
+            ELSE
+                predikat <- "Cumlaude (turun 1 tingkat)"
+            ENDIF
+        ELSE IF (target_ipk >= 3.76) AND (((jenjang = "S2") AND (target_smt <= 4)) OR
+                                          ((jenjang = "S3") AND (target_smt <= 8))) THEN
+            IF syarat_ok = TRUE THEN
+                predikat <- "Cumlaude"
+            ELSE
+                predikat <- "Sangat Memuaskan (turun 1 tingkat)"
+            ENDIF
+        ELSE IF target_ipk >= 3.51 THEN
+            predikat <- "Sangat Memuaskan"
+        ELSE IF target_ipk >= 3.26 THEN
+            predikat <- "Memuaskan"
+        ELSE
+            predikat <- "Lulus"
+        ENDIF
+    ENDIF
+
+    sisa_sks      <- target_sks - sks_lulus
+    sisa_smt      <- target_smt - smt_selesai
+    mutu_sekarang <- ipk_sekarang * sks_lulus
+    persen_sks    <- (sks_lulus / target_sks) * 100.0
+
+    IF sisa_sks > 0 THEN
+        ipk_maks   <- (mutu_sekarang + (4.0 * sisa_sks)) / target_sks
+        mutu_butuh <- (target_ipk * target_sks) - mutu_sekarang
+        ips_butuh  <- mutu_butuh / sisa_sks
+
+        mk_per_smt <- 6
+        IF ips_butuh > 4.00 THEN
+            saran_nilai <- "TIDAK ADA KOMBINASI"
+        ELSE IF ips_butuh <= 2.00 THEN
+            saran_nilai <- "6 C"
+        ELSE IF ips_butuh <= 3.00 THEN
+            ketemu <- FALSE
+            n_b    <- 0
+            WHILE (n_b <= mk_per_smt) AND (ketemu = FALSE) DO
+                n_bc <- 0
+                WHILE (n_bc <= (mk_per_smt - n_b)) AND (ketemu = FALSE) DO
+                    n_c      <- mk_per_smt - n_b - n_bc
+                    ips_coba <- (n_b * 3.0 + n_bc * 2.5 + n_c * 2.0) / mk_per_smt
+                    IF ips_coba >= ips_butuh THEN
+                        saran_nilai <- CONCAT(n_b, " B, ", n_bc, " BC, ", n_c, " C")
+                        ketemu      <- TRUE
+                    ENDIF
+                    n_bc <- n_bc + 1
+                ENDWHILE
+                n_b <- n_b + 1
+            ENDWHILE
+        ELSE
+            ketemu <- FALSE
+            n_a    <- 0
+            WHILE (n_a <= mk_per_smt) AND (ketemu = FALSE) DO
+                n_ab <- 0
+                WHILE (n_ab <= (mk_per_smt - n_a)) AND (ketemu = FALSE) DO
+                    n_b      <- mk_per_smt - n_a - n_ab
+                    ips_coba <- (n_a * 4.0 + n_ab * 3.5 + n_b * 3.0) / mk_per_smt
+                    IF ips_coba >= ips_butuh THEN
+                        saran_nilai <- CONCAT(n_a, " A, ", n_ab, " AB, ", n_b, " B")
+                        ketemu      <- TRUE
+                    ENDIF
+                    n_ab <- n_ab + 1
+                ENDWHILE
+                n_a <- n_a + 1
+            ENDWHILE
+        ENDIF
+
+        IF ips_butuh > 3.00 THEN
+            kuota_nanti <- 24
+        ELSE
+            kuota_nanti <- 20
+        ENDIF
+        total_kapasitas <- kuota_sks + ((sisa_smt - 1) * kuota_nanti)
+        OUTPUT persen_sks, predikat, ipk_maks, ips_butuh, saran_nilai, total_kapasitas
+    ENDIF

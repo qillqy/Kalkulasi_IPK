@@ -1,4 +1,4 @@
-PROGRAM Kamus_Variabel_dan_Konstanta
+PROGRAM Menu_Utama_Kalkulator_Prediktor_TelU
 
 CONST
     BOBOT_UJIAN_SUBCLO  : REAL    = 0.125
@@ -7,624 +7,10 @@ CONST
     MAKS_SKS_SMT_ANTARA : INTEGER = 9
 
 KAMUS
-    { Parameter Akademik }
-    jenjang          : STRING
-    semester_selesai : INTEGER
-    target_sks       : INTEGER
-    nilai_eprt       : INTEGER
-    tak_lulus        : BOOLEAN
-    lulus_tingkat    : ARRAY[1..4] OF BOOLEAN
-
-    { Data 4 Sub-CLO (array sejajar) }
-    nilai_ujian      : ARRAY[1..4] OF REAL
-    nilai_quiz       : ARRAY[1..4] OF REAL
-    nilai_tugas      : ARRAY[1..4] OF REAL
-
-    { Riwayat Nilai Mata Kuliah (array sejajar) }
-    nama_mk          : ARRAY[1..100] OF STRING
-    semester_mk      : ARRAY[1..100] OF INTEGER
-    tingkat_mk       : ARRAY[1..100] OF INTEGER
-    sks_mk           : ARRAY[1..100] OF INTEGER
-    kategori_mk      : ARRAY[1..100] OF STRING
-    jenis_mk         : ARRAY[1..100] OF STRING
-    nsm_mk           : ARRAY[1..100] OF REAL
-    huruf_mk         : ARRAY[1..100] OF STRING
-    angka_mk         : ARRAY[1..100] OF REAL
-    lulus_mk         : ARRAY[1..100] OF BOOLEAN
-    banyak_data      : INTEGER
-
-
-PROGRAM Logika_1_1_Hitung_NSM_Dari_SubCLO
-
-CONST
-    BOBOT_UJIAN_SUBCLO : REAL = 0.125    { 12.5% per Sub-CLO }
-    BOBOT_QUIZ_SUBCLO  : REAL = 0.050    {  5.0% per Sub-CLO }
-    BOBOT_TUGAS_SUBCLO : REAL = 0.075    {  7.5% per Sub-CLO }
-
-KAMUS
-    nilai_ujian : ARRAY[1..4] OF REAL
-    nilai_quiz  : ARRAY[1..4] OF REAL
-    nilai_tugas : ARRAY[1..4] OF REAL
-    i           : INTEGER
-    data_valid  : BOOLEAN
-    nilai_sub   : REAL
-    nsm_hasil   : REAL
-    total_bobot : REAL
-
-ALGORITMA
-    data_valid <- TRUE
-    i <- 1
-    WHILE (i <= 4) AND (data_valid = TRUE) DO
-        IF (nilai_ujian[i] < 0.0) OR (nilai_ujian[i] > 100.0) THEN
-            data_valid <- FALSE
-        ENDIF
-        IF (nilai_quiz[i] < 0.0) OR (nilai_quiz[i] > 100.0) THEN
-            data_valid <- FALSE
-        ENDIF
-        IF (nilai_tugas[i] < 0.0) OR (nilai_tugas[i] > 100.0) THEN
-            data_valid <- FALSE
-        ENDIF
-        i <- i + 1
-    ENDWHILE
-
-    nsm_hasil   <- 0.0
-    total_bobot <- 0.0
-    IF data_valid = TRUE THEN
-        FOR i <- 1 TO 4 DO
-            nilai_sub   <- (nilai_ujian[i] * BOBOT_UJIAN_SUBCLO)
-                         + (nilai_quiz[i]  * BOBOT_QUIZ_SUBCLO)
-                         + (nilai_tugas[i] * BOBOT_TUGAS_SUBCLO)
-            nsm_hasil   <- nsm_hasil + nilai_sub
-            total_bobot <- total_bobot + BOBOT_UJIAN_SUBCLO + BOBOT_QUIZ_SUBCLO + BOBOT_TUGAS_SUBCLO
-        ENDFOR
-    ENDIF
-
-
-PROGRAM Logika_1_2_Konversi_PAK_NSM_NMK_NAM
-
-KAMUS
-    nsm   : REAL
-    huruf : STRING
-    angka : REAL
-
-ALGORITMA
-    IF nsm >= 0.0 THEN
-        IF nsm > 85.0 THEN
-            huruf <- "A"
-            angka <- 4.0
-        ELSE IF nsm > 75.0 THEN
-            huruf <- "AB"
-            angka <- 3.5
-        ELSE IF nsm > 65.0 THEN
-            huruf <- "B"
-            angka <- 3.0
-        ELSE IF nsm > 60.0 THEN
-            huruf <- "BC"
-            angka <- 2.5
-        ELSE IF nsm > 50.0 THEN
-            huruf <- "C"
-            angka <- 2.0
-        ELSE IF nsm > 40.0 THEN
-            huruf <- "D"
-            angka <- 1.0
-        ELSE
-            huruf <- "E"
-            angka <- 0.0
-        ENDIF
-    ELSE
-        IF huruf = "A" THEN
-            angka <- 4.0
-        ELSE IF huruf = "AB" THEN
-            angka <- 3.5
-        ELSE IF huruf = "B" THEN
-            angka <- 3.0
-        ELSE IF huruf = "BC" THEN
-            angka <- 2.5
-        ELSE IF huruf = "C" THEN
-            angka <- 2.0
-        ELSE IF huruf = "D" THEN
-            angka <- 1.0
-        ELSE
-            angka <- 0.0
-        ENDIF
-    ENDIF
-
-
-PROGRAM Logika_1_3_Cek_Lulus_MK
-
-KAMUS
-    angka       : REAL
-    jenjang     : STRING
-    tingkat_mk  : INTEGER
-    kategori_mk : STRING
-    lulus       : BOOLEAN
-
-ALGORITMA
-    lulus <- FALSE
-    IF jenjang = "S1" THEN
-        IF (tingkat_mk = 4) OR (kategori_mk = "MKWK") OR (kategori_mk = "IBPK") THEN
-            IF angka >= 2.0 THEN
-                lulus <- TRUE
-            ELSE
-                lulus <- FALSE
-            ENDIF
-        ELSE
-            IF angka >= 1.0 THEN
-                lulus <- TRUE
-            ELSE
-                lulus <- FALSE
-            ENDIF
-        ENDIF
-    ELSE IF (jenjang = "D3") OR (jenjang = "D4") OR (jenjang = "S2") THEN
-        IF angka >= 2.0 THEN
-            lulus <- TRUE
-        ELSE
-            lulus <- FALSE
-        ENDIF
-    ELSE IF jenjang = "S3" THEN
-        IF angka >= 3.0 THEN
-            lulus <- TRUE
-        ELSE
-            lulus <- FALSE
-        ENDIF
-    ENDIF
-
-
-PROGRAM Logika_1_4_Ambil_Nilai_Terakhir
-
-KAMUS
-    nama_mk, nama_unik          : ARRAY[1..100] OF STRING
-    semester_mk, semester_unik  : ARRAY[1..100] OF INTEGER
-    tingkat_mk, tingkat_unik    : ARRAY[1..100] OF INTEGER
-    sks_mk, sks_unik            : ARRAY[1..100] OF INTEGER
-    kategori_mk, kategori_unik  : ARRAY[1..100] OF STRING
-    jenis_mk, jenis_unik        : ARRAY[1..100] OF STRING
-    huruf_mk, huruf_unik        : ARRAY[1..100] OF STRING
-    angka_mk, angka_unik        : ARRAY[1..100] OF REAL
-    lulus_mk, lulus_unik        : ARRAY[1..100] OF BOOLEAN
-    banyak_data, banyak_mk_unik : INTEGER
-    i, j, posisi                : INTEGER
-    ketemu                      : BOOLEAN
-
-ALGORITMA
-    banyak_mk_unik <- 0
-    FOR i <- 1 TO banyak_data DO
-        ketemu <- FALSE
-        posisi <- 0
-        j <- 1
-        WHILE (j <= banyak_mk_unik) AND (ketemu = FALSE) DO
-            IF nama_unik[j] = nama_mk[i] THEN
-                ketemu <- TRUE
-                posisi <- j
-            ENDIF
-            j <- j + 1
-        ENDWHILE
-
-        IF ketemu = FALSE THEN
-            banyak_mk_unik <- banyak_mk_unik + 1
-            nama_unik[banyak_mk_unik]     <- nama_mk[i]
-            semester_unik[banyak_mk_unik] <- semester_mk[i]
-            tingkat_unik[banyak_mk_unik]  <- tingkat_mk[i]
-            sks_unik[banyak_mk_unik]      <- sks_mk[i]
-            kategori_unik[banyak_mk_unik] <- kategori_mk[i]
-            jenis_unik[banyak_mk_unik]    <- jenis_mk[i]
-            huruf_unik[banyak_mk_unik]    <- huruf_mk[i]
-            angka_unik[banyak_mk_unik]    <- angka_mk[i]
-            lulus_unik[banyak_mk_unik]    <- lulus_mk[i]
-        ELSE
-            IF semester_mk[i] >= semester_unik[posisi] THEN
-                nama_unik[posisi]     <- nama_mk[i]
-                semester_unik[posisi] <- semester_mk[i]
-                tingkat_unik[posisi]  <- tingkat_mk[i]
-                sks_unik[posisi]      <- sks_mk[i]
-                kategori_unik[posisi] <- kategori_mk[i]
-                jenis_unik[posisi]    <- jenis_mk[i]
-                huruf_unik[posisi]    <- huruf_mk[i]
-                angka_unik[posisi]    <- angka_mk[i]
-                lulus_unik[posisi]    <- lulus_mk[i]
-            ENDIF
-        ENDIF
-    ENDFOR
-
-
-PROGRAM Logika_1_5_Hitung_IPS
-
-KAMUS
-    semester_mk      : ARRAY[1..100] OF INTEGER
-    sks_mk           : ARRAY[1..100] OF INTEGER
-    jenis_mk         : ARRAY[1..100] OF STRING
-    angka_mk         : ARRAY[1..100] OF REAL
-    daftar_ips       : ARRAY[1..14] OF REAL
-    daftar_sks_smt   : ARRAY[1..14] OF INTEGER
-    banyak_data      : INTEGER
-    semester_selesai : INTEGER
-    smt, i           : INTEGER
-    total_mutu_smt   : REAL
-    total_sks_smt    : INTEGER
-    ips, ips_terakhir : REAL
-
-ALGORITMA
-    ips_terakhir <- 0.0
-    FOR smt <- 1 TO semester_selesai DO
-        total_mutu_smt <- 0.0
-        total_sks_smt  <- 0
-        FOR i <- 1 TO banyak_data DO
-            IF (semester_mk[i] = smt) AND (jenis_mk[i] = "INDEKS_PRESTASI") THEN
-                total_mutu_smt <- total_mutu_smt + (sks_mk[i] * angka_mk[i])
-                total_sks_smt  <- total_sks_smt + sks_mk[i]
-            ENDIF
-        ENDFOR
-
-        IF total_sks_smt > 0 THEN
-            ips <- total_mutu_smt / total_sks_smt
-        ELSE
-            ips <- 0.0
-        ENDIF
-
-        daftar_ips[smt]     <- ips
-        daftar_sks_smt[smt] <- total_sks_smt
-        ips_terakhir        <- ips
-    ENDFOR
-
-
-PROGRAM Logika_1_6_Hitung_IPT
-
-KAMUS
-    tingkat_unik   : ARRAY[1..100] OF INTEGER
-    sks_unik       : ARRAY[1..100] OF INTEGER
-    jenis_unik     : ARRAY[1..100] OF STRING
-    angka_unik     : ARRAY[1..100] OF REAL
-    daftar_ipt     : ARRAY[1..4] OF REAL
-    daftar_sks_tkt : ARRAY[1..4] OF INTEGER
-    banyak_mk_unik : INTEGER
-    tkt, i         : INTEGER
-    total_mutu_tkt : REAL
-    total_sks_tkt  : INTEGER
-    ipt            : REAL
-
-ALGORITMA
-    FOR tkt <- 1 TO 2 DO
-        total_mutu_tkt <- 0.0
-        total_sks_tkt  <- 0
-        FOR i <- 1 TO banyak_mk_unik DO
-            IF (tingkat_unik[i] = tkt) AND (jenis_unik[i] = "INDEKS_PRESTASI") THEN
-                total_mutu_tkt <- total_mutu_tkt + (sks_unik[i] * angka_unik[i])
-                total_sks_tkt  <- total_sks_tkt + sks_unik[i]
-            ENDIF
-        ENDFOR
-
-        IF total_sks_tkt > 0 THEN
-            ipt <- total_mutu_tkt / total_sks_tkt
-        ELSE
-            ipt <- 0.0
-        ENDIF
-
-        daftar_ipt[tkt]     <- ipt
-        daftar_sks_tkt[tkt] <- total_sks_tkt
-    ENDFOR
-
-
-PROGRAM Logika_1_7_Hitung_IPK
-
-KAMUS
-    sks_unik        : ARRAY[1..100] OF INTEGER
-    jenis_unik      : ARRAY[1..100] OF STRING
-    angka_unik      : ARRAY[1..100] OF REAL
-    lulus_unik      : ARRAY[1..100] OF BOOLEAN
-    banyak_mk_unik  : INTEGER
-    i               : INTEGER
-    total_mutu_ipk  : REAL
-    sks_lulus       : INTEGER
-    jumlah_mk_lulus : INTEGER
-    ipk             : REAL
-
-ALGORITMA
-    total_mutu_ipk  <- 0.0
-    sks_lulus       <- 0
-    jumlah_mk_lulus <- 0
-
-    FOR i <- 1 TO banyak_mk_unik DO
-        IF (lulus_unik[i] = TRUE) AND (jenis_unik[i] = "INDEKS_PRESTASI") THEN
-            total_mutu_ipk  <- total_mutu_ipk + (sks_unik[i] * angka_unik[i])
-            sks_lulus       <- sks_lulus + sks_unik[i]
-            jumlah_mk_lulus <- jumlah_mk_lulus + 1
-        ENDIF
-    ENDFOR
-
-    IF sks_lulus > 0 THEN
-        ipk <- total_mutu_ipk / sks_lulus
-    ELSE
-        ipk <- 0.0
-    ENDIF
-
-
-PROGRAM Logika_1_8_Hitung_Kuota_SKS
-
-KAMUS
-    ips_terakhir     : REAL
-    semester_selesai : INTEGER
-    semester_depan   : INTEGER
-    jenjang          : STRING
-    kuota_sks        : INTEGER
-
-ALGORITMA
-    semester_depan <- semester_selesai + 1
-    IF (jenjang = "D3") OR (jenjang = "S1") OR (jenjang = "D4") THEN
-        IF semester_depan <= 2 THEN
-            kuota_sks <- 20
-        ELSE IF ips_terakhir > 3.00 THEN
-            kuota_sks <- 24
-        ELSE
-            kuota_sks <- 20
-        ENDIF
-    ELSE IF (jenjang = "S2") OR (jenjang = "S3") THEN
-        IF ips_terakhir > 3.50 THEN
-            kuota_sks <- 24
-        ELSE
-            kuota_sks <- 20
-        ENDIF
-    ELSE
-        kuota_sks <- 20
-    ENDIF
-
-
-PROGRAM Logika_2_1_Prediksi_Sisa_SubCLO
-
-CONST
-    BOBOT_UJIAN_SUBCLO : REAL = 0.125
-    BOBOT_QUIZ_SUBCLO  : REAL = 0.050
-    BOBOT_TUGAS_SUBCLO : REAL = 0.075
-
-KAMUS
-    ujian_sudah  : ARRAY[1..4] OF REAL
-    quiz_sudah   : ARRAY[1..4] OF REAL
-    tugas_sudah  : ARRAY[1..4] OF REAL
-    n_sudah, i   : INTEGER
-    skor_sudah   : REAL
-    bobot_sudah  : REAL
-    sisa_bobot   : REAL
-    target_huruf : ARRAY[1..3] OF STRING
-    batas_nilai  : ARRAY[1..3] OF REAL
-    minimal_nsm  : REAL
-    rata_butuh   : REAL
-    ket          : STRING
-
-ALGORITMA
-    skor_sudah  <- 0.0
-    bobot_sudah <- 0.0
-    FOR i <- 1 TO n_sudah DO
-        skor_sudah  <- skor_sudah + (ujian_sudah[i] * BOBOT_UJIAN_SUBCLO)
-                                  + (quiz_sudah[i]  * BOBOT_QUIZ_SUBCLO)
-                                  + (tugas_sudah[i] * BOBOT_TUGAS_SUBCLO)
-        bobot_sudah <- bobot_sudah + BOBOT_UJIAN_SUBCLO + BOBOT_QUIZ_SUBCLO + BOBOT_TUGAS_SUBCLO
-    ENDFOR
-
-    sisa_bobot <- 1.0 - bobot_sudah
-
-    FOR i <- 1 TO 3 DO
-        minimal_nsm <- batas_nilai[i] + 0.01
-        IF sisa_bobot <= 0.0 THEN
-            rata_butuh <- 0.0
-            IF skor_sudah >= minimal_nsm THEN
-                ket <- "TARGET TERCAPAI"
-            ELSE
-                ket <- "TIDAK TERCAPAI"
-            ENDIF
-        ELSE
-            rata_butuh <- (minimal_nsm - skor_sudah) / sisa_bobot
-            IF rata_butuh <= 0.0 THEN
-                rata_butuh <- 0.0
-                ket <- "SUDAH PASTI TERCAPAI"
-            ELSE IF rata_butuh > 100.0 THEN
-                ket <- "TIDAK MUNGKIN TERCAPAI"
-            ELSE IF rata_butuh > 85.0 THEN
-                ket <- "SANGAT MENANTANG"
-            ELSE IF rata_butuh > 70.0 THEN
-                ket <- "REALISTIS"
-            ELSE
-                ket <- "AMAN"
-            ENDIF
-        ENDIF
-    ENDFOR
-
-
-PROGRAM Logika_2_2_Simulasi_Semester_Baru
-
-CONST
-    MAKS_SKS_SMT_ANTARA : INTEGER = 9
-
-KAMUS
-    ipk, ipk_baru, selisih_ipk : REAL
-    sks_lulus, kuota_sks       : INTEGER
-    rencana_sks                : ARRAY[1..20] OF INTEGER
-    rencana_huruf              : ARRAY[1..20] OF STRING
-    n_rencana, i               : INTEGER
-    is_smt_antara              : BOOLEAN
-    batas_sks                  : INTEGER
-    total_sks_ren              : INTEGER
-    total_mutu_ren             : REAL
-    sks_lulus_ren              : INTEGER
-    mutu_lulus_ren             : REAL
-    na, ips_ren, mutu_lama     : REAL
-    pesan                      : STRING
-
-ALGORITMA
-    IF is_smt_antara = TRUE THEN
-        batas_sks <- MAKS_SKS_SMT_ANTARA
-    ELSE
-        batas_sks <- kuota_sks
-    ENDIF
-
-    total_sks_ren  <- 0
-    total_mutu_ren <- 0.0
-    sks_lulus_ren  <- 0
-    mutu_lulus_ren <- 0.0
-
-    FOR i <- 1 TO n_rencana DO
-        IF rencana_huruf[i] = "A" THEN
-            na <- 4.0
-        ELSE IF rencana_huruf[i] = "AB" THEN
-            na <- 3.5
-        ELSE IF rencana_huruf[i] = "B" THEN
-            na <- 3.0
-        ELSE IF rencana_huruf[i] = "BC" THEN
-            na <- 2.5
-        ELSE IF rencana_huruf[i] = "C" THEN
-            na <- 2.0
-        ELSE IF rencana_huruf[i] = "D" THEN
-            na <- 1.0
-        ELSE
-            na <- 0.0
-        ENDIF
-
-        total_sks_ren  <- total_sks_ren + rencana_sks[i]
-        total_mutu_ren <- total_mutu_ren + (rencana_sks[i] * na)
-        IF na >= 1.0 THEN
-            sks_lulus_ren  <- sks_lulus_ren + rencana_sks[i]
-            mutu_lulus_ren <- mutu_lulus_ren + (rencana_sks[i] * na)
-        ENDIF
-    ENDFOR
-
-    IF total_sks_ren > batas_sks THEN
-        ipk_baru    <- ipk
-        selisih_ipk <- 0.0
-        pesan       <- "DITOLAK: MELEBIHI KUOTA SKS"
-    ELSE
-        ips_ren     <- total_mutu_ren / total_sks_ren
-        mutu_lama   <- ipk * sks_lulus
-        ipk_baru    <- (mutu_lama + mutu_lulus_ren) / (sks_lulus + sks_lulus_ren)
-        selisih_ipk <- ipk_baru - ipk
-        pesan       <- "BOLEH DIAMBIL (SESUAI KUOTA SKS)"
-    ENDIF
-
-
-PROGRAM Logika_2_3_Simulasi_Ulang_MK
-
-KAMUS
-    nama_unik              : ARRAY[1..100] OF STRING
-    tingkat_unik, sks_unik : ARRAY[1..100] OF INTEGER
-    kategori_unik          : ARRAY[1..100] OF STRING
-    angka_unik             : ARRAY[1..100] OF REAL
-    lulus_unik             : ARRAY[1..100] OF BOOLEAN
-    lulus_tingkat          : ARRAY[1..4] OF BOOLEAN
-    banyak_mk_unik         : INTEGER
-    jenjang                : STRING
-    nama_dicari            : STRING
-    huruf_baru             : STRING
-    ipk, total_mutu_ipk    : REAL
-    sks_lulus              : INTEGER
-    ketemu                 : BOOLEAN
-    pos, p                 : INTEGER
-    tkt_mk                 : INTEGER
-    angka_baru, angka_lama : REAL
-    lulus_baru             : BOOLEAN
-    mutu_baru              : REAL
-    sks_baru               : INTEGER
-    ipk_hasil, selisih     : REAL
-    pesan                  : STRING
-
-ALGORITMA
-    ketemu <- FALSE
-    pos    <- 0
-    p      <- 1
-    WHILE (p <= banyak_mk_unik) AND (ketemu = FALSE) DO
-        IF nama_unik[p] = nama_dicari THEN
-            ketemu <- TRUE
-            pos    <- p
-        ENDIF
-        p <- p + 1
-    ENDWHILE
-
-    IF ketemu = FALSE THEN
-        pesan <- "MATA KULIAH TIDAK DITEMUKAN"
-    ELSE
-        tkt_mk <- tingkat_unik[pos]
-        IF (lulus_unik[pos] = TRUE) AND (lulus_tingkat[tkt_mk] = TRUE) THEN
-            pesan <- "DITOLAK (PASAL 40 AYAT 18): TINGKAT SUDAH LULUS"
-        ELSE
-            IF huruf_baru = "A" THEN
-                angka_baru <- 4.0
-            ELSE IF huruf_baru = "AB" THEN
-                angka_baru <- 3.5
-            ELSE IF huruf_baru = "B" THEN
-                angka_baru <- 3.0
-            ELSE IF huruf_baru = "BC" THEN
-                angka_baru <- 2.5
-            ELSE IF huruf_baru = "C" THEN
-                angka_baru <- 2.0
-            ELSE IF huruf_baru = "D" THEN
-                angka_baru <- 1.0
-            ELSE
-                angka_baru <- 0.0
-            ENDIF
-
-            lulus_baru <- FALSE
-            IF jenjang = "S1" THEN
-                IF (tkt_mk = 4) OR (kategori_unik[pos] = "MKWK") OR (kategori_unik[pos] = "IBPK") THEN
-                    lulus_baru <- (angka_baru >= 2.0)
-                ELSE
-                    lulus_baru <- (angka_baru >= 1.0)
-                ENDIF
-            ELSE IF (jenjang = "D3") OR (jenjang = "D4") OR (jenjang = "S2") THEN
-                lulus_baru <- (angka_baru >= 2.0)
-            ELSE IF jenjang = "S3" THEN
-                lulus_baru <- (angka_baru >= 3.0)
-            ENDIF
-
-            angka_lama <- angka_unik[pos]
-            IF lulus_unik[pos] = TRUE THEN
-                IF lulus_baru = TRUE THEN
-                    mutu_baru <- total_mutu_ipk - (sks_unik[pos] * angka_lama) + (sks_unik[pos] * angka_baru)
-                    sks_baru  <- sks_lulus
-                ELSE
-                    mutu_baru <- total_mutu_ipk - (sks_unik[pos] * angka_lama)
-                    sks_baru  <- sks_lulus - sks_unik[pos]
-                ENDIF
-            ELSE
-                IF lulus_baru = TRUE THEN
-                    mutu_baru <- total_mutu_ipk + (sks_unik[pos] * angka_baru)
-                    sks_baru  <- sks_lulus + sks_unik[pos]
-                ELSE
-                    mutu_baru <- total_mutu_ipk
-                    sks_baru  <- sks_lulus
-                ENDIF
-            ENDIF
-
-            IF sks_baru > 0 THEN
-                ipk_hasil <- mutu_baru / sks_baru
-            ELSE
-                ipk_hasil <- 0.0
-            ENDIF
-            selisih <- ipk_hasil - ipk
-
-            IF angka_baru < angka_lama THEN
-                pesan <- "PERINGATAN: NILAI TERAKHIR LEBIH RENDAH, IPK TURUN"
-            ELSE IF angka_baru = angka_lama THEN
-                pesan <- "NILAI SAMA: IPK TETAP"
-            ELSE
-                pesan <- "BAGUS: IPK MENINGKAT"
-            ENDIF
-        ENDIF
-    ENDIF
-
-
-PROGRAM Logika_3_0_Cek_Kelulusan_Tingkat
-
-KAMUS
-    tingkat_unik       : ARRAY[1..100] OF INTEGER
-    lulus_unik         : ARRAY[1..100] OF BOOLEAN
-    daftar_ipt         : ARRAY[1..4] OF REAL
-    syarat_eprt        : ARRAY[1..4] OF INTEGER
-    lulus_tingkat      : ARRAY[1..4] OF BOOLEAN
-    banyak_mk_unik     : INTEGER
-    nilai_eprt         : INTEGER
-    tak_lulus          : BOOLEAN
-    tkt, i             : INTEGER
-    jumlah_mk_tkt      : INTEGER
-    banyak_belum_lulus : INTEGER
-    mk_ok, ipt_ok      : BOOLEAN
-    eprt_ok, tak_ok    : BOOLEAN
-    lulus_tkt          : BOOLEAN
+    syarat_eprt : ARRAY[1..4] OF INTEGER
+    jalan       : BOOLEAN
+    pilih       : STRING
+    lanjut      : STRING
 
 ALGORITMA
     syarat_eprt[1] <- 370
@@ -632,526 +18,542 @@ ALGORITMA
     syarat_eprt[3] <- 427
     syarat_eprt[4] <- 450
 
-    FOR tkt <- 1 TO 2 DO
-        jumlah_mk_tkt      <- 0
-        banyak_belum_lulus <- 0
-        FOR i <- 1 TO banyak_mk_unik DO
-            IF tingkat_unik[i] = tkt THEN
-                jumlah_mk_tkt <- jumlah_mk_tkt + 1
-                IF lulus_unik[i] = FALSE THEN
-                    banyak_belum_lulus <- banyak_belum_lulus + 1
-                ENDIF
-            ENDIF
-        ENDFOR
+    jalan <- TRUE
+    WHILE jalan = TRUE DO
+        OUTPUT "1. Prediksi Nilai per Mata Kuliah (Sub-CLO)"
+        OUTPUT "2. Prediksi Nilai per Semester (IPS & Kuota SKS)"
+        OUTPUT "3. Prediksi IPK & Strategi Sisa Semester"
+        OUTPUT "4. Cek Tingkat Persentase Kelulusan & Evaluasi"
+        OUTPUT "0. Keluar"
+        INPUT pilih
 
-        mk_ok   <- (banyak_belum_lulus = 0) AND (jumlah_mk_tkt > 0)
-        ipt_ok  <- (daftar_ipt[tkt] >= 2.00)
-        eprt_ok <- (nilai_eprt >= syarat_eprt[tkt])
-
-        IF tkt = 1 THEN
-            tak_ok <- tak_lulus
+        IF pilih = "1" THEN
+            { Jalankan Logika 1.0_Menu_1_Prediksi_SubCLO }
+        ELSE IF pilih = "2" THEN
+            { Jalankan Logika 2.0_Menu_2_Prediksi_Semester_IPS }
+        ELSE IF pilih = "3" THEN
+            { Jalankan Logika 3.0_Menu_3_Prediksi_IPK_Sisa_Semester }
+        ELSE IF pilih = "4" THEN
+            { Jalankan Logika 4.0_Menu_4_Persentase_Kelulusan_dan_SP }
+        ELSE IF pilih = "0" THEN
+            jalan <- FALSE
         ELSE
-            tak_ok <- TRUE
+            OUTPUT "Pilihan tidak valid"
         ENDIF
 
-        lulus_tkt          <- mk_ok AND ipt_ok AND eprt_ok AND tak_ok
-        lulus_tingkat[tkt] <- lulus_tkt
-    ENDFOR
+        IF jalan = TRUE THEN
+            INPUT lanjut
+            IF lanjut <> "y" THEN
+                jalan <- FALSE
+            ENDIF
+        ENDIF
+    ENDWHILE
 
 
-PROGRAM Logika_3_1_Deteksi_Peringatan_Akademik
+PROGRAM Menu_1_Prediksi_Nilai_SubCLO
+
+CONST
+    BOBOT_UJIAN_SUBCLO : REAL = 0.125
+    BOBOT_QUIZ_SUBCLO  : REAL = 0.050
+    BOBOT_TUGAS_SUBCLO : REAL = 0.075
 
 KAMUS
-    semester_aktif  : INTEGER
-    ipk             : REAL
-    sks_lulus       : INTEGER
-    lulus_tingkat_1 : BOOLEAN
-    jenjang         : STRING
-    status_sp       : STRING
+    nama_mk, jenjang, kategori : STRING
+    smt_mk, tkt_mk, n_sudah, i : INTEGER
+    u, q, t                    : REAL
+    skor_sudah, bobot_sudah    : REAL
+    sisa_bobot, rata_sementara : REAL
+    min_huruf_lulus            : STRING
+    min_nsm_lulus              : REAL
+    persen_lulus_mk            : REAL
+    huruf, ket                 : STRING
+    angka, minimal_nsm         : REAL
+    rata_butuh                 : REAL
+    lulus_akhir                : BOOLEAN
+    target_huruf               : ARRAY[1..6] OF STRING
+    batas_nilai                : ARRAY[1..6] OF REAL
 
 ALGORITMA
-    IF (jenjang = "S1") OR (jenjang = "D4") THEN
-        IF semester_aktif > 12 THEN
-            status_sp <- "SPA"
-        ELSE IF semester_aktif = 12 THEN
-            status_sp <- "SP-3 TAMBAHAN"
-        ELSE IF semester_aktif = 11 THEN
-            status_sp <- "SP-2 TAMBAHAN"
-        ELSE IF semester_aktif = 10 THEN
-            status_sp <- "SP-1 TAMBAHAN"
-        ELSE IF (semester_aktif >= 8) AND ((lulus_tingkat_1 = FALSE) OR (sks_lulus < 80) OR (ipk < 2.00)) THEN
-            status_sp <- "SPA"
-        ELSE IF (semester_aktif = 5) AND ((lulus_tingkat_1 = FALSE) OR (ipk < 2.00)) THEN
-            status_sp <- "SP-3"
-        ELSE IF (semester_aktif = 4) AND ((lulus_tingkat_1 = FALSE) OR (ipk < 2.00)) THEN
-            status_sp <- "SP-2"
-        ELSE IF (semester_aktif = 3) AND ((lulus_tingkat_1 = FALSE) OR (ipk < 2.00)) THEN
-            status_sp <- "SP-1"
-        ELSE IF ipk < 2.00 THEN
-            status_sp <- "WASPADA"
+    INPUT nama_mk, jenjang, kategori, smt_mk
+
+    tkt_mk <- (smt_mk + 1) DIV 2
+    IF tkt_mk > 4 THEN
+        tkt_mk <- 4
+    ENDIF
+
+    IF jenjang = "S1" THEN
+        IF (tkt_mk = 4) OR (kategori = "MKWK") OR (kategori = "IBPK") THEN
+            min_huruf_lulus <- "C"
+            min_nsm_lulus   <- 50.01
         ELSE
-            status_sp <- "AMAN"
+            min_huruf_lulus <- "D"
+            min_nsm_lulus   <- 40.01
         ENDIF
-    ELSE IF jenjang = "D3" THEN
-        IF semester_aktif > 8 THEN
-            status_sp <- "SPA"
-        ELSE IF semester_aktif = 8 THEN
-            status_sp <- "SP-1 TAMBAHAN"
-        ELSE IF (semester_aktif >= 6) AND ((lulus_tingkat_1 = FALSE) OR (ipk < 2.00)) THEN
-            status_sp <- "SPA"
-        ELSE IF (semester_aktif = 5) AND ((lulus_tingkat_1 = FALSE) OR (ipk < 2.00)) THEN
-            status_sp <- "SP-3"
-        ELSE IF (semester_aktif = 4) AND ((lulus_tingkat_1 = FALSE) OR (ipk < 2.00)) THEN
-            status_sp <- "SP-2"
-        ELSE IF (semester_aktif = 3) AND ((lulus_tingkat_1 = FALSE) OR (ipk < 2.00)) THEN
-            status_sp <- "SP-1"
-        ELSE IF ipk < 2.00 THEN
-            status_sp <- "WASPADA"
-        ELSE
-            status_sp <- "AMAN"
-        ENDIF
+    ELSE IF (jenjang = "D3") OR (jenjang = "D4") OR (jenjang = "S2") THEN
+        min_huruf_lulus <- "C"
+        min_nsm_lulus   <- 50.01
     ELSE
-        IF ipk < 3.00 THEN
-            status_sp <- "WASPADA"
+        min_huruf_lulus <- "B"
+        min_nsm_lulus   <- 65.01
+    ENDIF
+
+    INPUT n_sudah
+    WHILE (n_sudah < 1) OR (n_sudah > 4) DO
+        INPUT n_sudah
+    ENDWHILE
+
+    skor_sudah  <- 0.0
+    bobot_sudah <- 0.0
+    FOR i <- 1 TO n_sudah DO
+        INPUT u, q, t
+        WHILE (u < 0.0) OR (u > 100.0) DO
+            INPUT u
+        ENDWHILE
+        WHILE (q < 0.0) OR (q > 100.0) DO
+            INPUT q
+        ENDWHILE
+        WHILE (t < 0.0) OR (t > 100.0) DO
+            INPUT t
+        ENDWHILE
+        skor_sudah  <- skor_sudah + (u * BOBOT_UJIAN_SUBCLO)
+                                  + (q * BOBOT_QUIZ_SUBCLO)
+                                  + (t * BOBOT_TUGAS_SUBCLO)
+        bobot_sudah <- bobot_sudah + BOBOT_UJIAN_SUBCLO + BOBOT_QUIZ_SUBCLO + BOBOT_TUGAS_SUBCLO
+    ENDFOR
+
+    sisa_bobot      <- 1.0 - bobot_sudah
+    rata_sementara  <- skor_sudah / bobot_sudah
+    persen_lulus_mk <- (skor_sudah / min_nsm_lulus) * 100.0
+    IF persen_lulus_mk > 100.0 THEN
+        persen_lulus_mk <- 100.0
+    ENDIF
+
+    IF n_sudah = 4 THEN
+        IF skor_sudah > 85.0 THEN
+            huruf <- "A"
+            angka <- 4.0
+        ELSE IF skor_sudah > 75.0 THEN
+            huruf <- "AB"
+            angka <- 3.5
+        ELSE IF skor_sudah > 65.0 THEN
+            huruf <- "B"
+            angka <- 3.0
+        ELSE IF skor_sudah > 60.0 THEN
+            huruf <- "BC"
+            angka <- 2.5
+        ELSE IF skor_sudah > 50.0 THEN
+            huruf <- "C"
+            angka <- 2.0
+        ELSE IF skor_sudah > 40.0 THEN
+            huruf <- "D"
+            angka <- 1.0
         ELSE
-            status_sp <- "AMAN"
+            huruf <- "E"
+            angka <- 0.0
         ENDIF
+        lulus_akhir <- (skor_sudah >= min_nsm_lulus)
+        OUTPUT skor_sudah, huruf, angka, lulus_akhir
+    ELSE
+        target_huruf <- ["A", "AB", "B", "BC", "C", "D"]
+        batas_nilai  <- [85.0, 75.0, 65.0, 60.0, 50.0, 40.0]
+        FOR i <- 1 TO 6 DO
+            minimal_nsm <- batas_nilai[i] + 0.01
+            rata_butuh  <- (minimal_nsm - skor_sudah) / sisa_bobot
+            IF rata_butuh <= 0.0 THEN
+                rata_butuh <- 0.0
+                ket <- "SUDAH PASTI TERCAPAI"
+            ELSE IF rata_butuh > 100.0 THEN
+                ket <- "TIDAK MUNGKIN TERCAPAI"
+            ELSE IF rata_butuh > 85.0 THEN
+                ket <- "HARUS MAKSIMAL BANGET"
+            ELSE IF rata_butuh > 70.0 THEN
+                ket <- "REALISTIS"
+            ELSE
+                ket <- "AMAN"
+            ENDIF
+            OUTPUT target_huruf[i], rata_butuh, ket
+        ENDFOR
     ENDIF
 
 
-PROGRAM Logika_3_2_Evaluasi_Predikat_Kelulusan
+PROGRAM Menu_2_Prediksi_Semester_IPS
 
 KAMUS
-    ipk                : REAL
-    masa_studi_smt     : INTEGER
-    jenjang            : STRING
-    syarat_tambahan_ok : BOOLEAN
-    batas_normal       : INTEGER
-    predikat           : STRING
+    jenjang, h, kat            : STRING
+    smt_sekarang, tkt_smt      : INTEGER
+    n_sudah_mk, n_sisa_mk, i   : INTEGER
+    s, sks_sudah, sks_sisa_smt : INTEGER
+    total_sks_smt, mk_lulus    : INTEGER
+    kuota_depan                : INTEGER
+    target_ips, na, mutu_sudah : REAL
+    ips_sementara, ips_final   : REAL
+    persen_lulus_smt           : REAL
+    ips_maks_smt, mutu_butuh   : REAL
+    nam_butuh                  : REAL
 
 ALGORITMA
+    INPUT jenjang, smt_sekarang, target_ips, n_sudah_mk
+
+    tkt_smt <- (smt_sekarang + 1) DIV 2
+    IF tkt_smt > 4 THEN
+        tkt_smt <- 4
+    ENDIF
+
+    sks_sudah  <- 0
+    mutu_sudah <- 0.0
+    mk_lulus   <- 0
+
+    FOR i <- 1 TO n_sudah_mk DO
+        INPUT s, h, kat
+        IF h = "A" THEN
+            na <- 4.0
+        ELSE IF h = "AB" THEN
+            na <- 3.5
+        ELSE IF h = "B" THEN
+            na <- 3.0
+        ELSE IF h = "BC" THEN
+            na <- 2.5
+        ELSE IF h = "C" THEN
+            na <- 2.0
+        ELSE IF h = "D" THEN
+            na <- 1.0
+        ELSE
+            na <- 0.0
+        ENDIF
+
+        sks_sudah  <- sks_sudah + s
+        mutu_sudah <- mutu_sudah + (s * na)
+
+        IF jenjang = "S1" THEN
+            IF (tkt_smt = 4) OR (kat = "MKWK") OR (kat = "IBPK") THEN
+                IF na >= 2.0 THEN
+                    mk_lulus <- mk_lulus + 1
+                ENDIF
+            ELSE
+                IF na >= 1.0 THEN
+                    mk_lulus <- mk_lulus + 1
+                ENDIF
+            ENDIF
+        ELSE IF (jenjang = "D3") OR (jenjang = "D4") OR (jenjang = "S2") THEN
+            IF na >= 2.0 THEN
+                mk_lulus <- mk_lulus + 1
+            ENDIF
+        ELSE IF jenjang = "S3" THEN
+            IF na >= 3.0 THEN
+                mk_lulus <- mk_lulus + 1
+            ENDIF
+        ENDIF
+    ENDFOR
+
+    INPUT n_sisa_mk
+    sks_sisa_smt <- 0
+    FOR i <- 1 TO n_sisa_mk DO
+        INPUT s
+        sks_sisa_smt <- sks_sisa_smt + s
+    ENDFOR
+
+    total_sks_smt <- sks_sudah + sks_sisa_smt
+    IF sks_sudah > 0 THEN
+        ips_sementara    <- mutu_sudah / sks_sudah
+        persen_lulus_smt <- (mk_lulus / n_sudah_mk) * 100.0
+        OUTPUT ips_sementara, persen_lulus_smt
+    ENDIF
+
+    IF sks_sisa_smt = 0 THEN
+        ips_final <- mutu_sudah / sks_sudah
+        IF (jenjang = "D3") OR (jenjang = "S1") OR (jenjang = "D4") THEN
+            IF (smt_sekarang + 1) <= 2 THEN
+                kuota_depan <- 20
+            ELSE IF ips_final > 3.00 THEN
+                kuota_depan <- 24
+            ELSE
+                kuota_depan <- 20
+            ENDIF
+        ELSE
+            IF ips_final > 3.50 THEN
+                kuota_depan <- 24
+            ELSE
+                kuota_depan <- 20
+            ENDIF
+        ENDIF
+        OUTPUT ips_final, kuota_depan
+    ELSE
+        ips_maks_smt <- (mutu_sudah + (4.0 * sks_sisa_smt)) / total_sks_smt
+        mutu_butuh   <- (target_ips * total_sks_smt) - mutu_sudah
+        nam_butuh    <- mutu_butuh / sks_sisa_smt
+        OUTPUT ips_maks_smt, nam_butuh
+    ENDIF
+
+
+PROGRAM Menu_3_Prediksi_IPK_Sisa_Semester
+
+KAMUS
+    jenjang, predikat, status_target : STRING
+    saran_nilai                      : STRING
+    smt_selesai, target_sks          : INTEGER
+    sks_lulus, target_smt            : INTEGER
+    sisa_sks, sisa_smt, smt_depan    : INTEGER
+    kuota_sks, kuota_nanti           : INTEGER
+    total_kapasitas, batas_normal    : INTEGER
+    mk_per_smt, n_a, n_ab, n_b       : INTEGER
+    n_bc, n_c                        : INTEGER
+    ipk_sekarang, ips_terakhir       : REAL
+    target_ipk, mutu_sekarang        : REAL
+    ipk_maks, mutu_butuh, ips_butuh  : REAL
+    persen_sks, ips_coba             : REAL
+    syarat_ok, ketemu                : BOOLEAN
+
+ALGORITMA
+    INPUT jenjang, smt_selesai, target_sks
+    IF smt_selesai = 0 THEN
+        ipk_sekarang <- 0.0
+        sks_lulus    <- 0
+        ips_terakhir <- 0.0
+    ELSE
+        INPUT ipk_sekarang, sks_lulus, ips_terakhir
+    ENDIF
+    INPUT target_ipk, target_smt, syarat_ok
+
+    smt_depan <- smt_selesai + 1
+    IF (jenjang = "D3") OR (jenjang = "S1") OR (jenjang = "D4") THEN
+        IF smt_depan <= 2 THEN
+            kuota_sks <- 20
+        ELSE IF ips_terakhir > 3.00 THEN
+            kuota_sks <- 24
+        ELSE
+            kuota_sks <- 20
+        ENDIF
+    ELSE
+        IF ips_terakhir > 3.50 THEN
+            kuota_sks <- 24
+        ELSE
+            kuota_sks <- 20
+        ENDIF
+    ENDIF
+
     IF (jenjang = "S1") OR (jenjang = "D4") OR (jenjang = "D3") THEN
         IF jenjang = "D3" THEN
             batas_normal <- 6
         ELSE
             batas_normal <- 8
         ENDIF
-
-        IF ipk < 2.00 THEN
+        IF target_ipk < 2.00 THEN
             predikat <- "BELUM MEMENUHI SYARAT LULUS"
-        ELSE IF (ipk >= 3.91) AND (masa_studi_smt <= batas_normal) THEN
-            IF syarat_tambahan_ok = TRUE THEN
+        ELSE IF (target_ipk >= 3.91) AND (target_smt <= batas_normal) THEN
+            IF syarat_ok = TRUE THEN
                 predikat <- "Summa Cumlaude"
             ELSE
                 predikat <- "Cumlaude (turun 1 tingkat)"
             ENDIF
-        ELSE IF (ipk >= 3.51) AND (masa_studi_smt <= batas_normal) THEN
-            IF syarat_tambahan_ok = TRUE THEN
+        ELSE IF (target_ipk >= 3.51) AND (target_smt <= batas_normal) THEN
+            IF syarat_ok = TRUE THEN
                 predikat <- "Cumlaude"
             ELSE
                 predikat <- "Sangat Memuaskan (turun 1 tingkat)"
             ENDIF
-        ELSE IF ipk >= 3.01 THEN
+        ELSE IF target_ipk >= 3.01 THEN
             predikat <- "Sangat Memuaskan"
-        ELSE IF ipk >= 2.76 THEN
+        ELSE IF target_ipk >= 2.76 THEN
             predikat <- "Memuaskan"
         ELSE
             predikat <- "Lulus"
         ENDIF
     ELSE
-        IF ipk < 3.00 THEN
+        IF target_ipk < 3.00 THEN
             predikat <- "BELUM MEMENUHI SYARAT LULUS"
-        ELSE IF (ipk >= 3.96) AND (((jenjang = "S2") AND (masa_studi_smt <= 4)) OR
-                                   ((jenjang = "S3") AND (masa_studi_smt <= 6))) THEN
-            IF syarat_tambahan_ok = TRUE THEN
+        ELSE IF (target_ipk >= 3.96) AND (((jenjang = "S2") AND (target_smt <= 4)) OR
+                                          ((jenjang = "S3") AND (target_smt <= 6))) THEN
+            IF syarat_ok = TRUE THEN
                 predikat <- "Summa Cumlaude"
             ELSE
                 predikat <- "Cumlaude (turun 1 tingkat)"
             ENDIF
-        ELSE IF (ipk >= 3.76) AND (((jenjang = "S2") AND (masa_studi_smt <= 4)) OR
-                                   ((jenjang = "S3") AND (masa_studi_smt <= 8))) THEN
-            IF syarat_tambahan_ok = TRUE THEN
+        ELSE IF (target_ipk >= 3.76) AND (((jenjang = "S2") AND (target_smt <= 4)) OR
+                                          ((jenjang = "S3") AND (target_smt <= 8))) THEN
+            IF syarat_ok = TRUE THEN
                 predikat <- "Cumlaude"
             ELSE
                 predikat <- "Sangat Memuaskan (turun 1 tingkat)"
             ENDIF
-        ELSE IF ipk >= 3.51 THEN
+        ELSE IF target_ipk >= 3.51 THEN
             predikat <- "Sangat Memuaskan"
-        ELSE IF ipk >= 3.26 THEN
+        ELSE IF target_ipk >= 3.26 THEN
             predikat <- "Memuaskan"
         ELSE
             predikat <- "Lulus"
         ENDIF
     ENDIF
 
-
-PROGRAM Logika_3_3_Cari_Prioritas_Perbaikan_MK
-
-KAMUS
-    tingkat_unik, sks_unik : ARRAY[1..100] OF INTEGER
-    jenis_unik             : ARRAY[1..100] OF STRING
-    angka_unik             : ARRAY[1..100] OF REAL
-    lulus_unik             : ARRAY[1..100] OF BOOLEAN
-    lulus_tingkat          : ARRAY[1..4] OF BOOLEAN
-    banyak_mk_unik         : INTEGER
-    wajib_ulang            : ARRAY[1..100] OF INTEGER
-    saran_ulang            : ARRAY[1..100] OF INTEGER
-    tambah_mutu            : ARRAY[1..100] OF REAL
-    n_wajib, n_saran       : INTEGER
-    i, batas               : INTEGER
-    masih_tukar            : BOOLEAN
-    tmp_mutu               : REAL
-    tmp_idx                : INTEGER
-
-ALGORITMA
-    n_wajib <- 0
-    n_saran <- 0
-
-    FOR i <- 1 TO banyak_mk_unik DO
-        IF jenis_unik[i] = "INDEKS_PRESTASI" THEN
-            IF lulus_unik[i] = FALSE THEN
-                n_wajib <- n_wajib + 1
-                wajib_ulang[n_wajib] <- i
-            ELSE IF (angka_unik[i] < 3.0) AND (lulus_tingkat[tingkat_unik[i]] = FALSE) THEN
-                n_saran <- n_saran + 1
-                saran_ulang[n_saran] <- i
-                tambah_mutu[n_saran] <- sks_unik[i] * (4.0 - angka_unik[i])
-            ENDIF
-        ENDIF
-    ENDFOR
-
-    masih_tukar <- TRUE
-    batas       <- n_saran - 1
-    WHILE (masih_tukar = TRUE) AND (batas >= 1) DO
-        masih_tukar <- FALSE
-        FOR i <- 1 TO batas DO
-            IF tambah_mutu[i] < tambah_mutu[i + 1] THEN
-                tmp_mutu           <- tambah_mutu[i]
-                tambah_mutu[i]     <- tambah_mutu[i + 1]
-                tambah_mutu[i + 1] <- tmp_mutu
-
-                tmp_idx            <- saran_ulang[i]
-                saran_ulang[i]     <- saran_ulang[i + 1]
-                saran_ulang[i + 1] <- tmp_idx
-                masih_tukar        <- TRUE
-            ENDIF
-        ENDFOR
-        batas <- batas - 1
-    ENDWHILE
-
-
-PROGRAM Logika_3_4_Statistika_Dasar
-
-KAMUS
-    huruf_unik     : ARRAY[1..100] OF STRING
-    angka_unik     : ARRAY[1..100] OF REAL
-    angka_urut     : ARRAY[1..100] OF REAL
-    daftar_huruf   : ARRAY[1..7] OF STRING
-    jumlah_huruf   : ARRAY[1..7] OF INTEGER
-    daftar_ips     : ARRAY[1..14] OF REAL
-    banyak_mk_unik : INTEGER
-    banyak_smt     : INTEGER
-    i, k, batas    : INTEGER
-    tengah         : INTEGER
-    paling_banyak  : INTEGER
-    masih_tukar    : BOOLEAN
-    tmp, jumlah    : REAL
-    selisih        : REAL
-    modus          : STRING
-    rata_rata_nam  : REAL
-    median_nam     : REAL
-    nilai_min      : REAL
-    nilai_max      : REAL
-    range_nam      : REAL
-    variansi_nam   : REAL
-    std_dev_nam    : REAL
-    rata_ips       : REAL
-    variansi_ips   : REAL
-    std_dev_ips    : REAL
-    rata_x, rata_y : REAL
-    bagian_atas    : REAL
-    bagian_bawah   : REAL
-    kemiringan     : REAL
-    konstanta      : REAL
-    prediksi_ips   : REAL
-
-ALGORITMA
-    daftar_huruf[1] <- "A"
-    daftar_huruf[2] <- "AB"
-    daftar_huruf[3] <- "B"
-    daftar_huruf[4] <- "BC"
-    daftar_huruf[5] <- "C"
-    daftar_huruf[6] <- "D"
-    daftar_huruf[7] <- "E"
-
-    FOR k <- 1 TO 7 DO
-        jumlah_huruf[k] <- 0
-    ENDFOR
-
-    FOR i <- 1 TO banyak_mk_unik DO
-        FOR k <- 1 TO 7 DO
-            IF huruf_unik[i] = daftar_huruf[k] THEN
-                jumlah_huruf[k] <- jumlah_huruf[k] + 1
-            ENDIF
-        ENDFOR
-    ENDFOR
-
-    paling_banyak <- 0
-    FOR k <- 1 TO 7 DO
-        IF jumlah_huruf[k] > paling_banyak THEN
-            paling_banyak <- jumlah_huruf[k]
-        ENDIF
-    ENDFOR
-
-    modus <- ""
-    FOR k <- 1 TO 7 DO
-        IF jumlah_huruf[k] = paling_banyak THEN
-            IF modus = "" THEN
-                modus <- daftar_huruf[k]
-            ELSE
-                modus <- CONCAT(modus, ", ", daftar_huruf[k])
-            ENDIF
-        ENDIF
-    ENDFOR
-
-    jumlah    <- 0.0
-    nilai_min <- angka_unik[1]
-    nilai_max <- angka_unik[1]
-    FOR i <- 1 TO banyak_mk_unik DO
-        jumlah        <- jumlah + angka_unik[i]
-        angka_urut[i] <- angka_unik[i]
-        IF angka_unik[i] < nilai_min THEN
-            nilai_min <- angka_unik[i]
-        ENDIF
-        IF angka_unik[i] > nilai_max THEN
-            nilai_max <- angka_unik[i]
-        ENDIF
-    ENDFOR
-
-    rata_rata_nam <- jumlah / banyak_mk_unik
-    range_nam     <- nilai_max - nilai_min
-
-    masih_tukar <- TRUE
-    batas       <- banyak_mk_unik - 1
-    WHILE (masih_tukar = TRUE) AND (batas >= 1) DO
-        masih_tukar <- FALSE
-        FOR i <- 1 TO batas DO
-            IF angka_urut[i] > angka_urut[i + 1] THEN
-                tmp               <- angka_urut[i]
-                angka_urut[i]     <- angka_urut[i + 1]
-                angka_urut[i + 1] <- tmp
-                masih_tukar       <- TRUE
-            ENDIF
-        ENDFOR
-        batas <- batas - 1
-    ENDWHILE
-
-    tengah <- banyak_mk_unik DIV 2
-    IF (banyak_mk_unik MOD 2) = 1 THEN
-        median_nam <- angka_urut[tengah + 1]
-    ELSE
-        median_nam <- (angka_urut[tengah] + angka_urut[tengah + 1]) / 2.0
-    ENDIF
-
-    jumlah <- 0.0
-    FOR i <- 1 TO banyak_mk_unik DO
-        selisih <- angka_unik[i] - rata_rata_nam
-        jumlah  <- jumlah + (selisih * selisih)
-    ENDFOR
-    variansi_nam <- jumlah / banyak_mk_unik
-    std_dev_nam  <- variansi_nam ^ 0.5
-
-    rata_x <- 0.0
-    rata_y <- 0.0
-    FOR i <- 1 TO banyak_smt DO
-        rata_x <- rata_x + i
-        rata_y <- rata_y + daftar_ips[i]
-    ENDFOR
-    rata_x   <- rata_x / banyak_smt
-    rata_y   <- rata_y / banyak_smt
-    rata_ips <- rata_y
-
-    jumlah <- 0.0
-    FOR i <- 1 TO banyak_smt DO
-        selisih <- daftar_ips[i] - rata_ips
-        jumlah  <- jumlah + (selisih * selisih)
-    ENDFOR
-    variansi_ips <- jumlah / banyak_smt
-    std_dev_ips  <- variansi_ips ^ 0.5
-
-    bagian_atas  <- 0.0
-    bagian_bawah <- 0.0
-    FOR i <- 1 TO banyak_smt DO
-        bagian_atas  <- bagian_atas + ((i - rata_x) * (daftar_ips[i] - rata_y))
-        bagian_bawah <- bagian_bawah + ((i - rata_x) * (i - rata_x))
-    ENDFOR
-
-    IF bagian_bawah > 0.0 THEN
-        kemiringan <- bagian_atas / bagian_bawah
-    ELSE
-        kemiringan <- 0.0
-    ENDIF
-    konstanta    <- rata_y - (kemiringan * rata_x)
-    prediksi_ips <- konstanta + (kemiringan * (banyak_smt + 1))
-
-    IF prediksi_ips > 4.00 THEN
-        prediksi_ips <- 4.00
-    ELSE IF prediksi_ips < 0.00 THEN
-        prediksi_ips <- 0.00
-    ENDIF
-
-
-PROGRAM Logika_4_1_Hitung_Target_IPK
-
-KAMUS
-    ipk, target_ipk       : REAL
-    sks_lulus, target_sks : INTEGER
-    sisa_sks              : INTEGER
-    semester_selesai      : INTEGER
-    target_smt, sisa_smt  : INTEGER
-    kuota_sks             : INTEGER
-    kuota_nanti           : INTEGER
-    smt_setelahnya        : INTEGER
-    total_kapasitas       : INTEGER
-    mutu_sekarang         : REAL
-    mutu_butuh            : REAL
-    ipk_maks, ips_butuh   : REAL
-    status_target         : STRING
-    status_kuota          : STRING
-
-ALGORITMA
     sisa_sks      <- target_sks - sks_lulus
-    mutu_sekarang <- ipk * sks_lulus
+    sisa_smt      <- target_smt - smt_selesai
+    mutu_sekarang <- ipk_sekarang * sks_lulus
+    persen_sks    <- (sks_lulus / target_sks) * 100.0
 
-    IF sisa_sks <= 0 THEN
-        ipk_maks      <- ipk
-        ips_butuh     <- 0.0
-        status_target <- "SELESAI"
-        status_kuota  <- "SELESAI"
-    ELSE
-        ipk_maks   <- (mutu_sekarang + (4.00 * sisa_sks)) / target_sks
+    IF sisa_sks > 0 THEN
+        ipk_maks   <- (mutu_sekarang + (4.0 * sisa_sks)) / target_sks
         mutu_butuh <- (target_ipk * target_sks) - mutu_sekarang
         ips_butuh  <- mutu_butuh / sisa_sks
 
+        mk_per_smt <- 6
         IF ips_butuh > 4.00 THEN
-            status_target <- "TIDAK MUNGKIN CUMA DARI SISA SKS"
-        ELSE IF ips_butuh > 3.75 THEN
-            status_target <- "SANGAT MENANTANG"
-        ELSE IF ips_butuh > 3.50 THEN
-            status_target <- "MENANTANG"
-        ELSE IF ips_butuh > 3.00 THEN
-            status_target <- "REALISTIS"
-        ELSE IF ips_butuh > 0.00 THEN
-            status_target <- "SANGAT REALISTIS / AMAN"
+            saran_nilai <- "TIDAK ADA KOMBINASI"
+        ELSE IF ips_butuh <= 2.00 THEN
+            saran_nilai <- "6 C"
+        ELSE IF ips_butuh <= 3.00 THEN
+            ketemu <- FALSE
+            n_b    <- 0
+            WHILE (n_b <= mk_per_smt) AND (ketemu = FALSE) DO
+                n_bc <- 0
+                WHILE (n_bc <= (mk_per_smt - n_b)) AND (ketemu = FALSE) DO
+                    n_c      <- mk_per_smt - n_b - n_bc
+                    ips_coba <- (n_b * 3.0 + n_bc * 2.5 + n_c * 2.0) / mk_per_smt
+                    IF ips_coba >= ips_butuh THEN
+                        saran_nilai <- CONCAT(n_b, " B, ", n_bc, " BC, ", n_c, " C")
+                        ketemu      <- TRUE
+                    ENDIF
+                    n_bc <- n_bc + 1
+                ENDWHILE
+                n_b <- n_b + 1
+            ENDWHILE
         ELSE
-            ips_butuh     <- 0.0
-            status_target <- "TARGET SUDAH TERCAPAI"
+            ketemu <- FALSE
+            n_a    <- 0
+            WHILE (n_a <= mk_per_smt) AND (ketemu = FALSE) DO
+                n_ab <- 0
+                WHILE (n_ab <= (mk_per_smt - n_a)) AND (ketemu = FALSE) DO
+                    n_b      <- mk_per_smt - n_a - n_ab
+                    ips_coba <- (n_a * 4.0 + n_ab * 3.5 + n_b * 3.0) / mk_per_smt
+                    IF ips_coba >= ips_butuh THEN
+                        saran_nilai <- CONCAT(n_a, " A, ", n_ab, " AB, ", n_b, " B")
+                        ketemu      <- TRUE
+                    ENDIF
+                    n_ab <- n_ab + 1
+                ENDWHILE
+                n_a <- n_a + 1
+            ENDWHILE
         ENDIF
 
-        sisa_smt <- target_smt - semester_selesai
-        IF sisa_smt <= 0 THEN
-            status_kuota <- "TARGET SEMESTER SUDAH LEWAT"
+        IF ips_butuh > 3.00 THEN
+            kuota_nanti <- 24
         ELSE
-            IF ips_butuh > 3.00 THEN
-                kuota_nanti <- 24
-            ELSE
-                kuota_nanti <- 20
-            ENDIF
-
-            smt_setelahnya <- sisa_smt - 1
-            IF smt_setelahnya < 0 THEN
-                smt_setelahnya <- 0
-            ENDIF
-
-            total_kapasitas <- kuota_sks + (smt_setelahnya * kuota_nanti)
-            IF sisa_sks <= total_kapasitas THEN
-                status_kuota <- "CUKUP"
-            ELSE
-                status_kuota <- "KURANG"
-            ENDIF
+            kuota_nanti <- 20
         ENDIF
+        total_kapasitas <- kuota_sks + ((sisa_smt - 1) * kuota_nanti)
+        OUTPUT persen_sks, predikat, ipk_maks, ips_butuh, saran_nilai, total_kapasitas
     ENDIF
 
 
-PROGRAM Logika_4_2_Rekomendasi_Kombinasi_Nilai
+PROGRAM Menu_4_Persentase_Kelulusan_dan_SP
 
 KAMUS
-    ips_butuh          : REAL
-    mk_per_smt         : INTEGER
-    n_a, n_ab, n_b     : INTEGER
-    n_bc, n_c          : INTEGER
-    ips_coba           : REAL
-    ketemu             : BOOLEAN
-    saran_nilai        : STRING
+    syarat_eprt                 : ARRAY[1..4] OF INTEGER
+    jenjang, status_sp          : STRING
+    smt_selesai, tkt_cek, s     : INTEGER
+    total_mk_tkt, lulus_mk_tkt  : INTEGER
+    sks_lulus_cek, target_sks   : INTEGER
+    eprt_cek                    : INTEGER
+    syarat_terpenuhi            : INTEGER
+    total_syarat                : INTEGER
+    ipt_tkt, ipk_cek            : REAL
+    persen_mk, persen_sks       : REAL
+    persen_syarat               : REAL
+    mk_ok, ipt_ok, eprt_ok      : BOOLEAN
+    tak_ok_cek, lulus_tkt       : BOOLEAN
+    t1_lulus                    : BOOLEAN
 
 ALGORITMA
-    saran_nilai <- ""
-    IF ips_butuh > 4.00 THEN
-        saran_nilai <- "TIDAK ADA KOMBINASI YANG BISA"
-    ELSE IF ips_butuh <= 2.00 THEN
-        saran_nilai <- CONCAT(mk_per_smt, " C")
-    ELSE IF ips_butuh <= 3.00 THEN
-        ketemu <- FALSE
-        n_b    <- 0
-        WHILE (n_b <= mk_per_smt) AND (ketemu = FALSE) DO
-            n_bc <- 0
-            WHILE (n_bc <= (mk_per_smt - n_b)) AND (ketemu = FALSE) DO
-                n_c      <- mk_per_smt - n_b - n_bc
-                ips_coba <- (n_b * 3.0 + n_bc * 2.5 + n_c * 2.0) / mk_per_smt
-                IF ips_coba >= ips_butuh THEN
-                    saran_nilai <- CONCAT(n_b, " B, ", n_bc, " BC, ", n_c, " C")
-                    ketemu      <- TRUE
-                ENDIF
-                n_bc <- n_bc + 1
-            ENDWHILE
-            n_b <- n_b + 1
-        ENDWHILE
+    syarat_eprt[1] <- 370
+    syarat_eprt[2] <- 410
+    syarat_eprt[3] <- 427
+    syarat_eprt[4] <- 450
+
+    INPUT jenjang, smt_selesai, tkt_cek, total_mk_tkt, lulus_mk_tkt
+    INPUT ipt_tkt, ipk_cek, sks_lulus_cek, target_sks, eprt_cek, tak_ok_cek
+
+    IF total_mk_tkt > 0 THEN
+        persen_mk <- (lulus_mk_tkt / total_mk_tkt) * 100.0
     ELSE
-        ketemu <- FALSE
-        n_a    <- 0
-        WHILE (n_a <= mk_per_smt) AND (ketemu = FALSE) DO
-            n_ab <- 0
-            WHILE (n_ab <= (mk_per_smt - n_a)) AND (ketemu = FALSE) DO
-                n_b      <- mk_per_smt - n_a - n_ab
-                ips_coba <- (n_a * 4.0 + n_ab * 3.5 + n_b * 3.0) / mk_per_smt
-                IF ips_coba >= ips_butuh THEN
-                    saran_nilai <- CONCAT(n_a, " A, ", n_ab, " AB, ", n_b, " B")
-                    ketemu      <- TRUE
-                ENDIF
-                n_ab <- n_ab + 1
-            ENDWHILE
-            n_a <- n_a + 1
-        ENDWHILE
+        persen_mk <- 0.0
+    ENDIF
+    persen_sks <- (sks_lulus_cek / target_sks) * 100.0
+
+    mk_ok   <- (total_mk_tkt > 0) AND (lulus_mk_tkt = total_mk_tkt)
+    ipt_ok  <- (ipt_tkt >= 2.00)
+    eprt_ok <- (eprt_cek >= syarat_eprt[tkt_cek])
+
+    syarat_terpenuhi <- 0
+    IF mk_ok = TRUE THEN
+        syarat_terpenuhi <- syarat_terpenuhi + 1
+    ENDIF
+    IF ipt_ok = TRUE THEN
+        syarat_terpenuhi <- syarat_terpenuhi + 1
+    ENDIF
+    IF eprt_ok = TRUE THEN
+        syarat_terpenuhi <- syarat_terpenuhi + 1
     ENDIF
 
+    IF tkt_cek = 1 THEN
+        total_syarat <- 4
+        IF tak_ok_cek = TRUE THEN
+            syarat_terpenuhi <- syarat_terpenuhi + 1
+        ENDIF
+        lulus_tkt <- mk_ok AND ipt_ok AND eprt_ok AND tak_ok_cek
+        t1_lulus  <- lulus_tkt
+    ELSE
+        total_syarat <- 3
+        lulus_tkt <- mk_ok AND ipt_ok AND eprt_ok
+        INPUT t1_lulus
+    ENDIF
 
-PROGRAM Logika_5_0_Algoritma_Utama
+    persen_syarat <- (syarat_terpenuhi / total_syarat) * 100.0
 
-KAMUS
-    { Menggunakan seluruh variabel dan konstanta dari 0.0_Kamus_Tipe_Data_dan_Konstanta }
+    s <- smt_selesai + 1
+    IF (jenjang = "S1") OR (jenjang = "D4") THEN
+        IF s > 12 THEN
+            status_sp <- "SPA"
+        ELSE IF s = 12 THEN
+            status_sp <- "SP-3 TAMBAHAN"
+        ELSE IF s = 11 THEN
+            status_sp <- "SP-2 TAMBAHAN"
+        ELSE IF s = 10 THEN
+            status_sp <- "SP-1 TAMBAHAN"
+        ELSE IF (s >= 8) AND ((t1_lulus = FALSE) OR (sks_lulus_cek < 80) OR (ipk_cek < 2.00)) THEN
+            status_sp <- "SPA"
+        ELSE IF (s = 5) AND ((t1_lulus = FALSE) OR (ipk_cek < 2.00)) THEN
+            status_sp <- "SP-3"
+        ELSE IF (s = 4) AND ((t1_lulus = FALSE) OR (ipk_cek < 2.00)) THEN
+            status_sp <- "SP-2"
+        ELSE IF (s = 3) AND ((t1_lulus = FALSE) OR (ipk_cek < 2.00)) THEN
+            status_sp <- "SP-1"
+        ELSE IF ipk_cek < 2.00 THEN
+            status_sp <- "WASPADA"
+        ELSE
+            status_sp <- "AMAN"
+        ENDIF
+    ELSE IF jenjang = "D3" THEN
+        IF s > 8 THEN
+            status_sp <- "SPA"
+        ELSE IF s = 8 THEN
+            status_sp <- "SP-1 TAMBAHAN"
+        ELSE IF (s >= 6) AND ((t1_lulus = FALSE) OR (ipk_cek < 2.00)) THEN
+            status_sp <- "SPA"
+        ELSE IF (s = 5) AND ((t1_lulus = FALSE) OR (ipk_cek < 2.00)) THEN
+            status_sp <- "SP-3"
+        ELSE IF (s = 4) AND ((t1_lulus = FALSE) OR (ipk_cek < 2.00)) THEN
+            status_sp <- "SP-2"
+        ELSE IF (s = 3) AND ((t1_lulus = FALSE) OR (ipk_cek < 2.00)) THEN
+            status_sp <- "SP-1"
+        ELSE IF ipk_cek < 2.00 THEN
+            status_sp <- "WASPADA"
+        ELSE
+            status_sp <- "AMAN"
+        ENDIF
+    ELSE
+        IF ipk_cek < 3.00 THEN
+            status_sp <- "WASPADA"
+        ELSE
+            status_sp <- "AMAN"
+        ENDIF
+    ENDIF
 
-ALGORITMA
-    { Bagian 1: Input data mahasiswa, validasi & hitung NSM 4 Sub-CLO (Logika 1.1) }
-    { Jalankan Logika 1.1 untuk menghitung nsm_cii1a3 }
-
-    { Bagian 2: Konversi NSM -> NMK -> NAM & cek lulus tiap MK (Logika 1.2 & 1.3) }
-    { Jalankan Logika 1.2 dan Logika 1.3 untuk seluruh riwayat mata kuliah }
-
-    { Saring nilai pengambilan terakhir jika ada MK yang diulang (Logika 1.4) }
-    { Jalankan Logika 1.4 untuk membentuk daftar MK unik }
-
-    { Hitung IPS per semester, IPT per tingkat, IPK kumulatif, dan kuota SKS (Logika 1.5 - 1.8) }
-    { Jalankan Logika 1.5, Logika 1.6, Logika 1.7, dan Logika 1.8 }
-
-    { Bagian 3: Statistika dasar, modus, distribusi huruf, & regresi linear IPS (Logika 3.4) }
-    { Jalankan Logika 3.4 }
-
-    { Bagian 4: Prediksi sisa Sub-CLO, simulasi semester baru/antara, & simulasi ulang MK (Logika 2.1 - 2.3) }
-    { Jalankan Logika 2.1, Logika 2.2, dan Logika 2.3 }
-
-    { Bagian 5: Cek kelulusan tingkat, deteksi SP, predikat kelulusan, & prioritas ulang MK (Logika 3.0 - 3.3) }
-    { Jalankan Logika 3.0 untuk memperbarui lulus_tingkat[1..2] }
-    { Jalankan Logika 3.1, Logika 3.2, dan Logika 3.3 }
-
-    { Bagian 6: Perencanaan target IPK & rekomendasi kombinasi nilai per semester (Logika 4.1 & 4.2) }
-    { Jalankan Logika 4.1 dan Logika 4.2 }
+    OUTPUT persen_mk, persen_sks, persen_syarat, lulus_tkt, status_sp
