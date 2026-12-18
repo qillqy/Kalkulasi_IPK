@@ -1,7 +1,7 @@
 PROGRAM Logika_2_3_Simulasi_Ulang_MK
 
 KAMUS
-    kode_unik, nama_unik   : ARRAY[1..100] OF STRING
+    nama_unik              : ARRAY[1..100] OF STRING
     tingkat_unik, sks_unik : ARRAY[1..100] OF INTEGER
     kategori_unik          : ARRAY[1..100] OF STRING
     angka_unik             : ARRAY[1..100] OF REAL
@@ -9,7 +9,7 @@ KAMUS
     lulus_tingkat          : ARRAY[1..4] OF BOOLEAN
     banyak_mk_unik         : INTEGER
     jenjang                : STRING
-    kode_dicari            : STRING
+    nama_dicari            : STRING
     huruf_baru             : STRING
     ipk, total_mutu_ipk    : REAL
     sks_lulus              : INTEGER
@@ -28,7 +28,7 @@ ALGORITMA
     pos    <- 0
     p      <- 1
     WHILE (p <= banyak_mk_unik) AND (ketemu = FALSE) DO
-        IF kode_unik[p] = kode_dicari THEN
+        IF nama_unik[p] = nama_dicari THEN
             ketemu <- TRUE
             pos    <- p
         ENDIF

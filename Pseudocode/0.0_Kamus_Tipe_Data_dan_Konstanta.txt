@@ -7,11 +7,8 @@ CONST
     MAKS_SKS_SMT_ANTARA : INTEGER = 9
 
 KAMUS
-    { Profil Mahasiswa }
-    nama             : STRING
-    nim              : STRING
+    { Parameter Akademik }
     jenjang          : STRING
-    kelas            : STRING
     semester_selesai : INTEGER
     target_sks       : INTEGER
     nilai_eprt       : INTEGER
@@ -23,8 +20,7 @@ KAMUS
     nilai_quiz       : ARRAY[1..4] OF REAL
     nilai_tugas      : ARRAY[1..4] OF REAL
 
-    { Riwayat Mata Kuliah (array sejajar) }
-    kode_mk          : ARRAY[1..100] OF STRING
+    { Riwayat Nilai Mata Kuliah (array sejajar) }
     nama_mk          : ARRAY[1..100] OF STRING
     semester_mk      : ARRAY[1..100] OF INTEGER
     tingkat_mk       : ARRAY[1..100] OF INTEGER
