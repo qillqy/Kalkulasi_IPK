@@ -1,48 +1,48 @@
 PROGRAM Logika_1_2_Konversi_PAK_NSM_NMK_NAM
 
-KAMUS GLOBAL
-    nsm       : REAL
-    hasil_nmk : STRING
-    hasil_nam : REAL
+KAMUS
+    nsm   : REAL
+    huruf : STRING
+    angka : REAL
 
-FUNGSI
-
-FUNCTION KonversiNSMKeNMK(nsm : REAL) -> STRING
 ALGORITMA
-    IF nsm > 85.0 THEN
-        RETURN "A"
-    ELSE IF nsm > 75.0 THEN
-        RETURN "AB"
-    ELSE IF nsm > 65.0 THEN
-        RETURN "B"
-    ELSE IF nsm > 60.0 THEN
-        RETURN "BC"
-    ELSE IF nsm > 50.0 THEN
-        RETURN "C"
-    ELSE IF nsm > 40.0 THEN
-        RETURN "D"
+    IF nsm >= 0.0 THEN
+        IF nsm > 85.0 THEN
+            huruf <- "A"
+            angka <- 4.0
+        ELSE IF nsm > 75.0 THEN
+            huruf <- "AB"
+            angka <- 3.5
+        ELSE IF nsm > 65.0 THEN
+            huruf <- "B"
+            angka <- 3.0
+        ELSE IF nsm > 60.0 THEN
+            huruf <- "BC"
+            angka <- 2.5
+        ELSE IF nsm > 50.0 THEN
+            huruf <- "C"
+            angka <- 2.0
+        ELSE IF nsm > 40.0 THEN
+            huruf <- "D"
+            angka <- 1.0
+        ELSE
+            huruf <- "E"
+            angka <- 0.0
+        ENDIF
     ELSE
-        RETURN "E"
+        IF huruf = "A" THEN
+            angka <- 4.0
+        ELSE IF huruf = "AB" THEN
+            angka <- 3.5
+        ELSE IF huruf = "B" THEN
+            angka <- 3.0
+        ELSE IF huruf = "BC" THEN
+            angka <- 2.5
+        ELSE IF huruf = "C" THEN
+            angka <- 2.0
+        ELSE IF huruf = "D" THEN
+            angka <- 1.0
+        ELSE
+            angka <- 0.0
+        ENDIF
     ENDIF
-ENDFUNCTION
-
-FUNCTION KonversiNMKKeNAM(nmk : STRING) -> REAL
-ALGORITMA
-    IF nmk = "A" THEN
-        RETURN 4.0
-    ELSE IF nmk = "AB" THEN
-        RETURN 3.5
-    ELSE IF nmk = "B" THEN
-        RETURN 3.0
-    ELSE IF nmk = "BC" THEN
-        RETURN 2.5
-    ELSE IF nmk = "C" THEN
-        RETURN 2.0
-    ELSE IF nmk = "D" THEN
-        RETURN 1.0
-    ELSE IF nmk = "E" THEN
-        RETURN 0.0
-    ELSE
-        RETURN -1.0
-    ENDIF
-ENDFUNCTION

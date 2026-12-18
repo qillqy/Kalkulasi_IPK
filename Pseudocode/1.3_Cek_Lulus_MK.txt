@@ -1,28 +1,38 @@
 PROGRAM Logika_1_3_Cek_Lulus_MK
 
-KAMUS GLOBAL
-    nam          : REAL
-    jenjang      : STRING
-    tingkat_mk   : INTEGER
-    kategori_mk  : STRING
-    status_lulus : BOOLEAN
+KAMUS
+    angka       : REAL
+    jenjang     : STRING
+    tingkat_mk  : INTEGER
+    kategori_mk : STRING
+    lulus       : BOOLEAN
 
-FUNGSI
-
-FUNCTION CekLulusMK(nam : REAL, jenjang : STRING, tingkat_mk : INTEGER,
-                    kategori_mk : STRING) -> BOOLEAN
 ALGORITMA
+    lulus <- FALSE
     IF jenjang = "S1" THEN
         IF (tingkat_mk = 4) OR (kategori_mk = "MKWK") OR (kategori_mk = "IBPK") THEN
-            RETURN (nam >= 2.0)
+            IF angka >= 2.0 THEN
+                lulus <- TRUE
+            ELSE
+                lulus <- FALSE
+            ENDIF
         ELSE
-            RETURN (nam >= 1.0)
+            IF angka >= 1.0 THEN
+                lulus <- TRUE
+            ELSE
+                lulus <- FALSE
+            ENDIF
         ENDIF
     ELSE IF (jenjang = "D3") OR (jenjang = "D4") OR (jenjang = "S2") THEN
-        RETURN (nam >= 2.0)
+        IF angka >= 2.0 THEN
+            lulus <- TRUE
+        ELSE
+            lulus <- FALSE
+        ENDIF
     ELSE IF jenjang = "S3" THEN
-        RETURN (nam >= 3.0)
-    ELSE
-        RETURN FALSE
+        IF angka >= 3.0 THEN
+            lulus <- TRUE
+        ELSE
+            lulus <- FALSE
+        ENDIF
     ENDIF
-ENDFUNCTION

@@ -1,49 +1,38 @@
 PROGRAM Logika_1_5_Hitung_IPS
 
-KAMUS (TIPE DATA & VARIABEL)
-
-TYPE MataKuliah = RECORD
-    kode_mk         : STRING
-    nama_mk         : STRING
-    semester_ambil  : INTEGER
-    tingkat_mk      : INTEGER
-    kategori_mk     : STRING
-    jenis_penilaian : STRING
-    sks             : INTEGER
-    nsm             : REAL
-    nmk             : STRING
-    nam             : REAL
-    lulus_mk        : BOOLEAN
-ENDRECORD
-
-KAMUS GLOBAL
-    riwayat_mk     : ARRAY[1..100] OF MataKuliah
-    n_riwayat      : INTEGER
-    nomor_semester : INTEGER
-    hasil_ips      : REAL
-
-FUNGSI
-
-FUNCTION HitungIPS(riwayat_mk : ARRAY[1..100] OF MataKuliah,
-                   n_riwayat : INTEGER, nomor_semester : INTEGER) -> REAL
 KAMUS
-    i          : INTEGER
-    total_mutu : REAL
-    total_sks  : INTEGER
-ALGORITMA
-    total_mutu <- 0.0
-    total_sks  <- 0
-    FOR i <- 1 TO n_riwayat DO
-        IF (riwayat_mk[i].semester_ambil = nomor_semester) AND
-           (riwayat_mk[i].jenis_penilaian = "INDEKS_PRESTASI") THEN
-            total_mutu <- total_mutu + (riwayat_mk[i].sks * riwayat_mk[i].nam)
-            total_sks  <- total_sks + riwayat_mk[i].sks
-        ENDIF
-    ENDFOR
+    semester_mk      : ARRAY[1..100] OF INTEGER
+    sks_mk           : ARRAY[1..100] OF INTEGER
+    jenis_mk         : ARRAY[1..100] OF STRING
+    angka_mk         : ARRAY[1..100] OF REAL
+    daftar_ips       : ARRAY[1..14] OF REAL
+    daftar_sks_smt   : ARRAY[1..14] OF INTEGER
+    banyak_data      : INTEGER
+    semester_selesai : INTEGER
+    smt, i           : INTEGER
+    total_mutu_smt   : REAL
+    total_sks_smt    : INTEGER
+    ips, ips_terakhir : REAL
 
-    IF total_sks = 0 THEN
-        RETURN 0.0
-    ELSE
-        RETURN total_mutu / total_sks
-    ENDIF
-ENDFUNCTION
+ALGORITMA
+    ips_terakhir <- 0.0
+    FOR smt <- 1 TO semester_selesai DO
+        total_mutu_smt <- 0.0
+        total_sks_smt  <- 0
+        FOR i <- 1 TO banyak_data DO
+            IF (semester_mk[i] = smt) AND (jenis_mk[i] = "INDEKS_PRESTASI") THEN
+                total_mutu_smt <- total_mutu_smt + (sks_mk[i] * angka_mk[i])
+                total_sks_smt  <- total_sks_smt + sks_mk[i]
+            ENDIF
+        ENDFOR
+
+        IF total_sks_smt > 0 THEN
+            ips <- total_mutu_smt / total_sks_smt
+        ELSE
+            ips <- 0.0
+        ENDIF
+
+        daftar_ips[smt]     <- ips
+        daftar_sks_smt[smt] <- total_sks_smt
+        ips_terakhir        <- ips
+    ENDFOR

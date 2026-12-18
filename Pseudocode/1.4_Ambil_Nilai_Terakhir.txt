@@ -1,58 +1,57 @@
 PROGRAM Logika_1_4_Ambil_Nilai_Terakhir
 
-KAMUS (TIPE DATA & VARIABEL)
-
-TYPE MataKuliah = RECORD
-    kode_mk         : STRING
-    nama_mk         : STRING
-    semester_ambil  : INTEGER
-    tingkat_mk      : INTEGER
-    kategori_mk     : STRING
-    jenis_penilaian : STRING
-    sks             : INTEGER
-    nsm             : REAL
-    nmk             : STRING
-    nam             : REAL
-    lulus_mk        : BOOLEAN
-ENDRECORD
-
-KAMUS GLOBAL
-    riwayat_mk  : ARRAY[1..100] OF MataKuliah
-    n_riwayat   : INTEGER
-    mk_terakhir : ARRAY[1..100] OF MataKuliah
-    n_unik      : INTEGER
-
-PROSEDUR
-
-PROCEDURE AmbilNilaiTerakhir(INPUT riwayat_mk : ARRAY[1..100] OF MataKuliah,
-                             INPUT n_riwayat  : INTEGER,
-                             OUTPUT mk_terakhir : ARRAY[1..100] OF MataKuliah,
-                             OUTPUT n_unik      : INTEGER)
 KAMUS
-    i, j   : INTEGER
-    ketemu : BOOLEAN
-    posisi : INTEGER
+    kode_mk, kode_unik         : ARRAY[1..100] OF STRING
+    nama_mk, nama_unik         : ARRAY[1..100] OF STRING
+    semester_mk, semester_unik : ARRAY[1..100] OF INTEGER
+    tingkat_mk, tingkat_unik   : ARRAY[1..100] OF INTEGER
+    sks_mk, sks_unik           : ARRAY[1..100] OF INTEGER
+    kategori_mk, kategori_unik : ARRAY[1..100] OF STRING
+    jenis_mk, jenis_unik       : ARRAY[1..100] OF STRING
+    huruf_mk, huruf_unik       : ARRAY[1..100] OF STRING
+    angka_mk, angka_unik       : ARRAY[1..100] OF REAL
+    lulus_mk, lulus_unik       : ARRAY[1..100] OF BOOLEAN
+    banyak_data, banyak_mk_unik : INTEGER
+    i, j, posisi               : INTEGER
+    ketemu                     : BOOLEAN
+
 ALGORITMA
-    n_unik <- 0
-    FOR i <- 1 TO n_riwayat DO
+    banyak_mk_unik <- 0
+    FOR i <- 1 TO banyak_data DO
         ketemu <- FALSE
         posisi <- 0
         j <- 1
-        WHILE (j <= n_unik) AND (NOT ketemu) DO
-            IF mk_terakhir[j].kode_mk = riwayat_mk[i].kode_mk THEN
+        WHILE (j <= banyak_mk_unik) AND (ketemu = FALSE) DO
+            IF kode_unik[j] = kode_mk[i] THEN
                 ketemu <- TRUE
                 posisi <- j
             ENDIF
             j <- j + 1
         ENDWHILE
 
-        IF NOT ketemu THEN
-            n_unik <- n_unik + 1
-            mk_terakhir[n_unik] <- riwayat_mk[i]
+        IF ketemu = FALSE THEN
+            banyak_mk_unik <- banyak_mk_unik + 1
+            kode_unik[banyak_mk_unik]     <- kode_mk[i]
+            nama_unik[banyak_mk_unik]     <- nama_mk[i]
+            semester_unik[banyak_mk_unik] <- semester_mk[i]
+            tingkat_unik[banyak_mk_unik]  <- tingkat_mk[i]
+            sks_unik[banyak_mk_unik]      <- sks_mk[i]
+            kategori_unik[banyak_mk_unik] <- kategori_mk[i]
+            jenis_unik[banyak_mk_unik]    <- jenis_mk[i]
+            huruf_unik[banyak_mk_unik]    <- huruf_mk[i]
+            angka_unik[banyak_mk_unik]    <- angka_mk[i]
+            lulus_unik[banyak_mk_unik]    <- lulus_mk[i]
         ELSE
-            IF riwayat_mk[i].semester_ambil >= mk_terakhir[posisi].semester_ambil THEN
-                mk_terakhir[posisi] <- riwayat_mk[i]
+            IF semester_mk[i] >= semester_unik[posisi] THEN
+                nama_unik[posisi]     <- nama_mk[i]
+                semester_unik[posisi] <- semester_mk[i]
+                tingkat_unik[posisi]  <- tingkat_mk[i]
+                sks_unik[posisi]      <- sks_mk[i]
+                kategori_unik[posisi] <- kategori_mk[i]
+                jenis_unik[posisi]    <- jenis_mk[i]
+                huruf_unik[posisi]    <- huruf_mk[i]
+                angka_unik[posisi]    <- angka_mk[i]
+                lulus_unik[posisi]    <- lulus_mk[i]
             ENDIF
         ENDIF
     ENDFOR
-ENDPROCEDURE

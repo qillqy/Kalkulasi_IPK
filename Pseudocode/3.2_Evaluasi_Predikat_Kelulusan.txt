@@ -1,20 +1,13 @@
 PROGRAM Logika_3_2_Evaluasi_Predikat_Kelulusan
 
-KAMUS GLOBAL
+KAMUS
     ipk                : REAL
     masa_studi_smt     : INTEGER
     jenjang            : STRING
     syarat_tambahan_ok : BOOLEAN
+    batas_normal       : INTEGER
     predikat           : STRING
 
-FUNGSI
-
-FUNCTION EvaluasiPredikatKelulusan(ipk                : REAL,
-                                   masa_studi_smt     : INTEGER,
-                                   jenjang            : STRING,
-                                   syarat_tambahan_ok : BOOLEAN) -> STRING
-KAMUS
-    batas_normal : INTEGER
 ALGORITMA
     IF (jenjang = "S1") OR (jenjang = "D4") OR (jenjang = "D3") THEN
         IF jenjang = "D3" THEN
@@ -24,49 +17,48 @@ ALGORITMA
         ENDIF
 
         IF ipk < 2.00 THEN
-            RETURN "BELUM MEMENUHI SYARAT LULUS"
+            predikat <- "BELUM MEMENUHI SYARAT LULUS"
         ELSE IF (ipk >= 3.91) AND (masa_studi_smt <= batas_normal) THEN
             IF syarat_tambahan_ok = TRUE THEN
-                RETURN "Summa Cumlaude"
+                predikat <- "Summa Cumlaude"
             ELSE
-                RETURN "Cumlaude"
+                predikat <- "Cumlaude (turun 1 tingkat)"
             ENDIF
         ELSE IF (ipk >= 3.51) AND (masa_studi_smt <= batas_normal) THEN
             IF syarat_tambahan_ok = TRUE THEN
-                RETURN "Cumlaude"
+                predikat <- "Cumlaude"
             ELSE
-                RETURN "Sangat Memuaskan"
+                predikat <- "Sangat Memuaskan (turun 1 tingkat)"
             ENDIF
         ELSE IF ipk >= 3.01 THEN
-            RETURN "Sangat Memuaskan"
+            predikat <- "Sangat Memuaskan"
         ELSE IF ipk >= 2.76 THEN
-            RETURN "Memuaskan"
+            predikat <- "Memuaskan"
         ELSE
-            RETURN "Lulus"
+            predikat <- "Lulus"
         ENDIF
     ELSE
         IF ipk < 3.00 THEN
-            RETURN "BELUM MEMENUHI SYARAT LULUS"
+            predikat <- "BELUM MEMENUHI SYARAT LULUS"
         ELSE IF (ipk >= 3.96) AND (((jenjang = "S2") AND (masa_studi_smt <= 4)) OR
                                    ((jenjang = "S3") AND (masa_studi_smt <= 6))) THEN
             IF syarat_tambahan_ok = TRUE THEN
-                RETURN "Summa Cumlaude"
+                predikat <- "Summa Cumlaude"
             ELSE
-                RETURN "Cumlaude"
+                predikat <- "Cumlaude (turun 1 tingkat)"
             ENDIF
         ELSE IF (ipk >= 3.76) AND (((jenjang = "S2") AND (masa_studi_smt <= 4)) OR
                                    ((jenjang = "S3") AND (masa_studi_smt <= 8))) THEN
             IF syarat_tambahan_ok = TRUE THEN
-                RETURN "Cumlaude"
+                predikat <- "Cumlaude"
             ELSE
-                RETURN "Sangat Memuaskan"
+                predikat <- "Sangat Memuaskan (turun 1 tingkat)"
             ENDIF
         ELSE IF ipk >= 3.51 THEN
-            RETURN "Sangat Memuaskan"
+            predikat <- "Sangat Memuaskan"
         ELSE IF ipk >= 3.26 THEN
-            RETURN "Memuaskan"
+            predikat <- "Memuaskan"
         ELSE
-            RETURN "Lulus"
+            predikat <- "Lulus"
         ENDIF
     ENDIF
-ENDFUNCTION

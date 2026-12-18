@@ -1,40 +1,38 @@
-PROGRAM Kamus_Tipe_Data_dan_Konstanta
-
-KAMUS (TIPE DATA & KONSTANTA)
-
-TYPE SubCLO = RECORD
-    ujian : REAL
-    quiz  : REAL
-    tugas : REAL
-ENDRECORD
-
-TYPE MataKuliah = RECORD
-    kode_mk         : STRING
-    nama_mk         : STRING
-    semester_ambil  : INTEGER
-    tingkat_mk      : INTEGER
-    kategori_mk     : STRING
-    jenis_penilaian : STRING
-    sks             : INTEGER
-    nsm             : REAL
-    nmk             : STRING
-    nam             : REAL
-    lulus_mk        : BOOLEAN
-ENDRECORD
-
-TYPE ProfilMahasiswa = RECORD
-    nama             : STRING
-    nim              : STRING
-    jenjang          : STRING
-    kelas            : STRING
-    semester_selesai : INTEGER
-    total_sks_target : INTEGER
-    skor_eprt        : INTEGER
-    tak_lulus        : BOOLEAN
-ENDRECORD
+PROGRAM Kamus_Variabel_dan_Konstanta
 
 CONST
     BOBOT_UJIAN_SUBCLO  : REAL    = 0.125
     BOBOT_QUIZ_SUBCLO   : REAL    = 0.050
     BOBOT_TUGAS_SUBCLO  : REAL    = 0.075
     MAKS_SKS_SMT_ANTARA : INTEGER = 9
+
+KAMUS
+    { Profil Mahasiswa }
+    nama             : STRING
+    nim              : STRING
+    jenjang          : STRING
+    kelas            : STRING
+    semester_selesai : INTEGER
+    target_sks       : INTEGER
+    nilai_eprt       : INTEGER
+    tak_lulus        : BOOLEAN
+    lulus_tingkat    : ARRAY[1..4] OF BOOLEAN
+
+    { Data 4 Sub-CLO (array sejajar) }
+    nilai_ujian      : ARRAY[1..4] OF REAL
+    nilai_quiz       : ARRAY[1..4] OF REAL
+    nilai_tugas      : ARRAY[1..4] OF REAL
+
+    { Riwayat Mata Kuliah (array sejajar) }
+    kode_mk          : ARRAY[1..100] OF STRING
+    nama_mk          : ARRAY[1..100] OF STRING
+    semester_mk      : ARRAY[1..100] OF INTEGER
+    tingkat_mk       : ARRAY[1..100] OF INTEGER
+    sks_mk           : ARRAY[1..100] OF INTEGER
+    kategori_mk      : ARRAY[1..100] OF STRING
+    jenis_mk         : ARRAY[1..100] OF STRING
+    nsm_mk           : ARRAY[1..100] OF REAL
+    huruf_mk         : ARRAY[1..100] OF STRING
+    angka_mk         : ARRAY[1..100] OF REAL
+    lulus_mk         : ARRAY[1..100] OF BOOLEAN
+    banyak_data      : INTEGER

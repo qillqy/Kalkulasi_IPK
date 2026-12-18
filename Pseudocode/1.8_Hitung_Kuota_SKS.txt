@@ -1,31 +1,28 @@
 PROGRAM Logika_1_8_Hitung_Kuota_SKS
 
-KAMUS GLOBAL
-    ips_sebelumnya      : REAL
-    semester_berikutnya : INTEGER
-    jenjang             : STRING
-    kuota_sks           : INTEGER
+KAMUS
+    ips_terakhir     : REAL
+    semester_selesai : INTEGER
+    semester_depan   : INTEGER
+    jenjang          : STRING
+    kuota_sks        : INTEGER
 
-FUNGSI
-
-FUNCTION HitungKuotaSKS(ips_sebelumnya : REAL, semester_berikutnya : INTEGER,
-                        jenjang : STRING) -> INTEGER
 ALGORITMA
+    semester_depan <- semester_selesai + 1
     IF (jenjang = "D3") OR (jenjang = "S1") OR (jenjang = "D4") THEN
-        IF semester_berikutnya <= 2 THEN
-            RETURN 20
-        ELSE IF ips_sebelumnya > 3.00 THEN
-            RETURN 24
+        IF semester_depan <= 2 THEN
+            kuota_sks <- 20
+        ELSE IF ips_terakhir > 3.00 THEN
+            kuota_sks <- 24
         ELSE
-            RETURN 20
+            kuota_sks <- 20
         ENDIF
     ELSE IF (jenjang = "S2") OR (jenjang = "S3") THEN
-        IF ips_sebelumnya > 3.50 THEN
-            RETURN 24
+        IF ips_terakhir > 3.50 THEN
+            kuota_sks <- 24
         ELSE
-            RETURN 20
+            kuota_sks <- 20
         ENDIF
     ELSE
-        RETURN 20
+        kuota_sks <- 20
     ENDIF
-ENDFUNCTION

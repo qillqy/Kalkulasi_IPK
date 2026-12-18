@@ -1,0 +1,49 @@
+PROGRAM Logika_3_0_Cek_Kelulusan_Tingkat
+
+KAMUS
+    tingkat_unik       : ARRAY[1..100] OF INTEGER
+    lulus_unik         : ARRAY[1..100] OF BOOLEAN
+    daftar_ipt         : ARRAY[1..4] OF REAL
+    syarat_eprt        : ARRAY[1..4] OF INTEGER
+    lulus_tingkat      : ARRAY[1..4] OF BOOLEAN
+    banyak_mk_unik     : INTEGER
+    nilai_eprt         : INTEGER
+    tak_lulus          : BOOLEAN
+    tkt, i             : INTEGER
+    jumlah_mk_tkt      : INTEGER
+    banyak_belum_lulus : INTEGER
+    mk_ok, ipt_ok      : BOOLEAN
+    eprt_ok, tak_ok    : BOOLEAN
+    lulus_tkt          : BOOLEAN
+
+ALGORITMA
+    syarat_eprt[1] <- 370
+    syarat_eprt[2] <- 410
+    syarat_eprt[3] <- 427
+    syarat_eprt[4] <- 450
+
+    FOR tkt <- 1 TO 2 DO
+        jumlah_mk_tkt      <- 0
+        banyak_belum_lulus <- 0
+        FOR i <- 1 TO banyak_mk_unik DO
+            IF tingkat_unik[i] = tkt THEN
+                jumlah_mk_tkt <- jumlah_mk_tkt + 1
+                IF lulus_unik[i] = FALSE THEN
+                    banyak_belum_lulus <- banyak_belum_lulus + 1
+                ENDIF
+            ENDIF
+        ENDFOR
+
+        mk_ok   <- (banyak_belum_lulus = 0) AND (jumlah_mk_tkt > 0)
+        ipt_ok  <- (daftar_ipt[tkt] >= 2.00)
+        eprt_ok <- (nilai_eprt >= syarat_eprt[tkt])
+
+        IF tkt = 1 THEN
+            tak_ok <- tak_lulus
+        ELSE
+            tak_ok <- TRUE
+        ENDIF
+
+        lulus_tkt          <- mk_ok AND ipt_ok AND eprt_ok AND tak_ok
+        lulus_tingkat[tkt] <- lulus_tkt
+    ENDFOR

@@ -1,51 +1,35 @@
 PROGRAM Logika_1_6_Hitung_IPT
 
-KAMUS (TIPE DATA & VARIABEL)
-
-TYPE MataKuliah = RECORD
-    kode_mk         : STRING
-    nama_mk         : STRING
-    semester_ambil  : INTEGER
-    tingkat_mk      : INTEGER
-    kategori_mk     : STRING
-    jenis_penilaian : STRING
-    sks             : INTEGER
-    nsm             : REAL
-    nmk             : STRING
-    nam             : REAL
-    lulus_mk        : BOOLEAN
-ENDRECORD
-
-KAMUS GLOBAL
-    riwayat_mk : ARRAY[1..100] OF MataKuliah
-    n_riwayat  : INTEGER
-    tingkat    : INTEGER
-    hasil_ipt  : REAL
-
-FUNGSI
-
-FUNCTION HitungIPT(riwayat_mk : ARRAY[1..100] OF MataKuliah,
-                   n_riwayat : INTEGER, tingkat : INTEGER) -> REAL
 KAMUS
-    mk_terakhir : ARRAY[1..100] OF MataKuliah
-    n_unik, i   : INTEGER
-    total_mutu  : REAL
-    total_sks   : INTEGER
-ALGORITMA
-    AmbilNilaiTerakhir(riwayat_mk, n_riwayat, mk_terakhir, n_unik)
-    total_mutu <- 0.0
-    total_sks  <- 0
-    FOR i <- 1 TO n_unik DO
-        IF (mk_terakhir[i].tingkat_mk = tingkat) AND
-           (mk_terakhir[i].jenis_penilaian = "INDEKS_PRESTASI") THEN
-            total_mutu <- total_mutu + (mk_terakhir[i].sks * mk_terakhir[i].nam)
-            total_sks  <- total_sks + mk_terakhir[i].sks
-        ENDIF
-    ENDFOR
+    tingkat_unik   : ARRAY[1..100] OF INTEGER
+    sks_unik       : ARRAY[1..100] OF INTEGER
+    jenis_unik     : ARRAY[1..100] OF STRING
+    angka_unik     : ARRAY[1..100] OF REAL
+    daftar_ipt     : ARRAY[1..4] OF REAL
+    daftar_sks_tkt : ARRAY[1..4] OF INTEGER
+    banyak_mk_unik : INTEGER
+    tkt, i         : INTEGER
+    total_mutu_tkt : REAL
+    total_sks_tkt  : INTEGER
+    ipt            : REAL
 
-    IF total_sks = 0 THEN
-        RETURN 0.0
-    ELSE
-        RETURN total_mutu / total_sks
-    ENDIF
-ENDFUNCTION
+ALGORITMA
+    FOR tkt <- 1 TO 2 DO
+        total_mutu_tkt <- 0.0
+        total_sks_tkt  <- 0
+        FOR i <- 1 TO banyak_mk_unik DO
+            IF (tingkat_unik[i] = tkt) AND (jenis_unik[i] = "INDEKS_PRESTASI") THEN
+                total_mutu_tkt <- total_mutu_tkt + (sks_unik[i] * angka_unik[i])
+                total_sks_tkt  <- total_sks_tkt + sks_unik[i]
+            ENDIF
+        ENDFOR
+
+        IF total_sks_tkt > 0 THEN
+            ipt <- total_mutu_tkt / total_sks_tkt
+        ELSE
+            ipt <- 0.0
+        ENDIF
+
+        daftar_ipt[tkt]     <- ipt
+        daftar_sks_tkt[tkt] <- total_sks_tkt
+    ENDFOR

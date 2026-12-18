@@ -1,122 +1,159 @@
 PROGRAM Logika_3_4_Statistika_Dasar
 
-KAMUS GLOBAL
-    data_nam    : ARRAY[1..100] OF REAL
-    n_data      : INTEGER
-    data_ips    : ARRAY[1..14] OF REAL
-    n_smt       : INTEGER
-    mean_nam    : REAL
-    median_nam  : REAL
-    nam_min     : REAL
-    nam_max     : REAL
-    range_nam   : REAL
-    variansi    : REAL
-    std_dev     : REAL
-    prediksi_ips: REAL
-
-PROSEDUR
-
-PROCEDURE HitungStatistikaDasar(INPUT data_nam      : ARRAY[1..100] OF REAL,
-                                INPUT n_data        : INTEGER,
-                                INPUT data_ips      : ARRAY[1..14] OF REAL,
-                                INPUT n_smt         : INTEGER,
-                                OUTPUT mean_nam     : REAL,
-                                OUTPUT median_nam   : REAL,
-                                OUTPUT nam_min      : REAL,
-                                OUTPUT nam_max      : REAL,
-                                OUTPUT range_nam    : REAL,
-                                OUTPUT variansi     : REAL,
-                                OUTPUT std_dev      : REAL,
-                                OUTPUT prediksi_ips : REAL)
 KAMUS
-    urut      : ARRAY[1..100] OF REAL
-    i, batas  : INTEGER
-    tengah    : INTEGER
-    ada_tukar : BOOLEAN
-    tmp       : REAL
-    jumlah    : REAL
-    selisih   : REAL
-    mean_x    : REAL
-    mean_y    : REAL
-    pembilang : REAL
-    penyebut  : REAL
-    slope_b   : REAL
-    intersep  : REAL
+    huruf_unik     : ARRAY[1..100] OF STRING
+    angka_unik     : ARRAY[1..100] OF REAL
+    angka_urut     : ARRAY[1..100] OF REAL
+    daftar_huruf   : ARRAY[1..7] OF STRING
+    jumlah_huruf   : ARRAY[1..7] OF INTEGER
+    daftar_ips     : ARRAY[1..14] OF REAL
+    banyak_mk_unik : INTEGER
+    banyak_smt     : INTEGER
+    i, k, batas    : INTEGER
+    tengah         : INTEGER
+    paling_banyak  : INTEGER
+    masih_tukar    : BOOLEAN
+    tmp, jumlah    : REAL
+    selisih        : REAL
+    modus          : STRING
+    rata_rata_nam  : REAL
+    median_nam     : REAL
+    nilai_min      : REAL
+    nilai_max      : REAL
+    range_nam      : REAL
+    variansi_nam   : REAL
+    std_dev_nam    : REAL
+    rata_ips       : REAL
+    variansi_ips   : REAL
+    std_dev_ips    : REAL
+    rata_x, rata_y : REAL
+    bagian_atas    : REAL
+    bagian_bawah   : REAL
+    kemiringan     : REAL
+    konstanta      : REAL
+    prediksi_ips   : REAL
+
 ALGORITMA
-    jumlah  <- 0.0
-    nam_min <- data_nam[1]
-    nam_max <- data_nam[1]
-    FOR i <- 1 TO n_data DO
-        jumlah  <- jumlah + data_nam[i]
-        urut[i] <- data_nam[i]
-        IF data_nam[i] < nam_min THEN
-            nam_min <- data_nam[i]
-        ENDIF
-        IF data_nam[i] > nam_max THEN
-            nam_max <- data_nam[i]
+    daftar_huruf[1] <- "A"
+    daftar_huruf[2] <- "AB"
+    daftar_huruf[3] <- "B"
+    daftar_huruf[4] <- "BC"
+    daftar_huruf[5] <- "C"
+    daftar_huruf[6] <- "D"
+    daftar_huruf[7] <- "E"
+
+    FOR k <- 1 TO 7 DO
+        jumlah_huruf[k] <- 0
+    ENDFOR
+
+    FOR i <- 1 TO banyak_mk_unik DO
+        FOR k <- 1 TO 7 DO
+            IF huruf_unik[i] = daftar_huruf[k] THEN
+                jumlah_huruf[k] <- jumlah_huruf[k] + 1
+            ENDIF
+        ENDFOR
+    ENDFOR
+
+    paling_banyak <- 0
+    FOR k <- 1 TO 7 DO
+        IF jumlah_huruf[k] > paling_banyak THEN
+            paling_banyak <- jumlah_huruf[k]
         ENDIF
     ENDFOR
 
-    mean_nam  <- jumlah / n_data
-    range_nam <- nam_max - nam_min
+    modus <- ""
+    FOR k <- 1 TO 7 DO
+        IF jumlah_huruf[k] = paling_banyak THEN
+            IF modus = "" THEN
+                modus <- daftar_huruf[k]
+            ELSE
+                modus <- CONCAT(modus, ", ", daftar_huruf[k])
+            ENDIF
+        ENDIF
+    ENDFOR
 
-    ada_tukar <- TRUE
-    batas <- n_data - 1
-    WHILE (ada_tukar = TRUE) AND (batas >= 1) DO
-        ada_tukar <- FALSE
+    jumlah    <- 0.0
+    nilai_min <- angka_unik[1]
+    nilai_max <- angka_unik[1]
+    FOR i <- 1 TO banyak_mk_unik DO
+        jumlah        <- jumlah + angka_unik[i]
+        angka_urut[i] <- angka_unik[i]
+        IF angka_unik[i] < nilai_min THEN
+            nilai_min <- angka_unik[i]
+        ENDIF
+        IF angka_unik[i] > nilai_max THEN
+            nilai_max <- angka_unik[i]
+        ENDIF
+    ENDFOR
+
+    rata_rata_nam <- jumlah / banyak_mk_unik
+    range_nam     <- nilai_max - nilai_min
+
+    masih_tukar <- TRUE
+    batas       <- banyak_mk_unik - 1
+    WHILE (masih_tukar = TRUE) AND (batas >= 1) DO
+        masih_tukar <- FALSE
         FOR i <- 1 TO batas DO
-            IF urut[i] > urut[i + 1] THEN
-                tmp         <- urut[i]
-                urut[i]     <- urut[i + 1]
-                urut[i + 1] <- tmp
-                ada_tukar   <- TRUE
+            IF angka_urut[i] > angka_urut[i + 1] THEN
+                tmp               <- angka_urut[i]
+                angka_urut[i]     <- angka_urut[i + 1]
+                angka_urut[i + 1] <- tmp
+                masih_tukar       <- TRUE
             ENDIF
         ENDFOR
         batas <- batas - 1
     ENDWHILE
 
-    tengah <- n_data DIV 2
-    IF (n_data MOD 2) = 1 THEN
-        median_nam <- urut[tengah + 1]
+    tengah <- banyak_mk_unik DIV 2
+    IF (banyak_mk_unik MOD 2) = 1 THEN
+        median_nam <- angka_urut[tengah + 1]
     ELSE
-        median_nam <- (urut[tengah] + urut[tengah + 1]) / 2.0
+        median_nam <- (angka_urut[tengah] + angka_urut[tengah + 1]) / 2.0
     ENDIF
 
     jumlah <- 0.0
-    FOR i <- 1 TO n_data DO
-        selisih <- data_nam[i] - mean_nam
+    FOR i <- 1 TO banyak_mk_unik DO
+        selisih <- angka_unik[i] - rata_rata_nam
         jumlah  <- jumlah + (selisih * selisih)
     ENDFOR
-    variansi <- jumlah / n_data
-    std_dev  <- variansi ^ 0.5
+    variansi_nam <- jumlah / banyak_mk_unik
+    std_dev_nam  <- variansi_nam ^ 0.5
 
-    mean_x <- 0.0
-    mean_y <- 0.0
-    FOR i <- 1 TO n_smt DO
-        mean_x <- mean_x + i
-        mean_y <- mean_y + data_ips[i]
+    rata_x <- 0.0
+    rata_y <- 0.0
+    FOR i <- 1 TO banyak_smt DO
+        rata_x <- rata_x + i
+        rata_y <- rata_y + daftar_ips[i]
     ENDFOR
-    mean_x <- mean_x / n_smt
-    mean_y <- mean_y / n_smt
+    rata_x   <- rata_x / banyak_smt
+    rata_y   <- rata_y / banyak_smt
+    rata_ips <- rata_y
 
-    pembilang <- 0.0
-    penyebut  <- 0.0
-    FOR i <- 1 TO n_smt DO
-        pembilang <- pembilang + ((i - mean_x) * (data_ips[i] - mean_y))
-        penyebut  <- penyebut + ((i - mean_x) * (i - mean_x))
+    jumlah <- 0.0
+    FOR i <- 1 TO banyak_smt DO
+        selisih <- daftar_ips[i] - rata_ips
+        jumlah  <- jumlah + (selisih * selisih)
+    ENDFOR
+    variansi_ips <- jumlah / banyak_smt
+    std_dev_ips  <- variansi_ips ^ 0.5
+
+    bagian_atas  <- 0.0
+    bagian_bawah <- 0.0
+    FOR i <- 1 TO banyak_smt DO
+        bagian_atas  <- bagian_atas + ((i - rata_x) * (daftar_ips[i] - rata_y))
+        bagian_bawah <- bagian_bawah + ((i - rata_x) * (i - rata_x))
     ENDFOR
 
-    IF penyebut > 0.0 THEN
-        slope_b <- pembilang / penyebut
+    IF bagian_bawah > 0.0 THEN
+        kemiringan <- bagian_atas / bagian_bawah
     ELSE
-        slope_b <- 0.0
+        kemiringan <- 0.0
     ENDIF
-    intersep     <- mean_y - (slope_b * mean_x)
-    prediksi_ips <- intersep + (slope_b * (n_smt + 1))
+    konstanta    <- rata_y - (kemiringan * rata_x)
+    prediksi_ips <- konstanta + (kemiringan * (banyak_smt + 1))
 
     IF prediksi_ips > 4.00 THEN
         prediksi_ips <- 4.00
     ELSE IF prediksi_ips < 0.00 THEN
         prediksi_ips <- 0.00
     ENDIF
-ENDPROCEDURE
